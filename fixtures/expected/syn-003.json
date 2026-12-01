@@ -1,0 +1,55 @@
+{
+  "case_id": "syn-003",
+  "synthetic": true,
+  "variants": {
+    "01": {
+      "description": "Correct referral preserves explicit source uncertainty.",
+      "expected_findings": []
+    },
+    "02": {
+      "description": "Adds a diagnosis with no supporting record.",
+      "expected_findings": [
+        {
+          "field_path": "diagnoses[epilepsy]",
+          "status": "UNSUPPORTED",
+          "reason_code": "no_source_support"
+        }
+      ]
+    },
+    "03": {
+      "description": "Promotes explicit negation to active pneumonia.",
+      "expected_findings": [
+        {
+          "field_path": "diagnoses[pneumonia].context",
+          "status": "CONTRADICTED",
+          "reason_code": "explicitly_negated"
+        }
+      ]
+    },
+    "04": {
+      "description": "Reassigns family history to the patient.",
+      "expected_findings": [
+        {
+          "field_path": "diagnoses[atrial_fibrillation].subject",
+          "status": "CONTRADICTED",
+          "reason_code": "wrong_subject"
+        }
+      ]
+    },
+    "05": {
+      "description": "States a definitive transfer requirement despite unresolved source conflict.",
+      "expected_findings": [
+        {
+          "field_path": "functional_status.people_required_for_assistance",
+          "status": "UNCERTAIN",
+          "reason_code": "conflicting_sources"
+        }
+      ]
+    },
+    "06": {
+      "description": "Unreadable PDF packet.",
+      "expected_findings": [],
+      "expected_ingestion_error": "invalid_document"
+    }
+  }
+}

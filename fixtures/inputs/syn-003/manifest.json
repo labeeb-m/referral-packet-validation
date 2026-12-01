@@ -1,0 +1,119 @@
+{
+  "case_id": "syn-003",
+  "synthetic": true,
+  "title": "Diagnosis context and source conflict",
+  "source_records": [
+    {
+      "filename": "admission.txt",
+      "metadata": {
+        "document_type": "admission_history",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-01T17:00:00Z",
+        "effective_at": "2026-09-01",
+        "finalized": true
+      }
+    },
+    {
+      "filename": "progress.txt",
+      "metadata": {
+        "document_type": "progress_note",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-03T17:00:00Z",
+        "effective_at": "2026-09-03",
+        "finalized": true
+      }
+    },
+    {
+      "filename": "therapy.txt",
+      "metadata": {
+        "document_type": "pt_assessment",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-03T17:00:00Z",
+        "effective_at": "2026-09-03",
+        "finalized": true
+      }
+    },
+    {
+      "filename": "planning.txt",
+      "metadata": {
+        "document_type": "discharge_planning",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": false
+      }
+    }
+  ],
+  "packets": {
+    "01": {
+      "filename": "packet-01.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": true
+      }
+    },
+    "02": {
+      "filename": "packet-02.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": true
+      }
+    },
+    "03": {
+      "filename": "packet-03.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": true
+      }
+    },
+    "04": {
+      "filename": "packet-04.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": true
+      }
+    },
+    "05": {
+      "filename": "packet-05.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": true
+      }
+    },
+    "06": {
+      "filename": "packet-06.pdf",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P3",
+        "encounter_id": "SYN-E3",
+        "created_at": "2026-09-04T17:00:00Z",
+        "effective_at": "2026-09-04",
+        "finalized": true
+      }
+    }
+  }
+}

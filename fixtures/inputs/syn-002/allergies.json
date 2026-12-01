@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "metadata": {
+    "document_type": "allergy_record",
+    "patient_id": "SYN-P2",
+    "encounter_id": "SYN-E2",
+    "created_at": "2026-08-09T17:00:00Z",
+    "effective_at": "2026-08-09",
+    "finalized": true
+  },
+  "allergies": [
+    {
+      "allergen": "Penicillin",
+      "reaction": "rash",
+      "severity": "moderate",
+      "status": "active"
+    }
+  ]
+}

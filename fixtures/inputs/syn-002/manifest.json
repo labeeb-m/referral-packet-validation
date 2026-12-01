@@ -1,0 +1,86 @@
+{
+  "case_id": "syn-002",
+  "synthetic": true,
+  "title": "Allergies and mobility",
+  "source_records": [
+    {
+      "filename": "admission.txt",
+      "metadata": {
+        "document_type": "admission_history",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-07T17:00:00Z",
+        "effective_at": "2026-08-07",
+        "finalized": true
+      }
+    },
+    {
+      "filename": "therapy.pdf",
+      "metadata": {
+        "document_type": "pt_assessment",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-10T17:00:00Z",
+        "effective_at": "2026-08-10",
+        "finalized": true
+      }
+    },
+    {
+      "filename": "allergies.json",
+      "metadata": {
+        "document_type": "allergy_record",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-09T17:00:00Z",
+        "effective_at": "2026-08-09",
+        "finalized": true
+      }
+    },
+    {
+      "filename": "planning.txt",
+      "metadata": {
+        "document_type": "discharge_planning",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-11T17:00:00Z",
+        "effective_at": "2026-08-11",
+        "finalized": false
+      }
+    }
+  ],
+  "packets": {
+    "01": {
+      "filename": "packet-01.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-11T17:00:00Z",
+        "effective_at": "2026-08-11",
+        "finalized": true
+      }
+    },
+    "02": {
+      "filename": "packet-02.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-11T17:00:00Z",
+        "effective_at": "2026-08-11",
+        "finalized": true
+      }
+    },
+    "03": {
+      "filename": "packet-03.txt",
+      "metadata": {
+        "document_type": "referral_packet",
+        "patient_id": "SYN-P2",
+        "encounter_id": "SYN-E2",
+        "created_at": "2026-08-11T17:00:00Z",
+        "effective_at": "2026-08-11",
+        "finalized": true
+      }
+    }
+  }
+}

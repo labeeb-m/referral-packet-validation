@@ -1,0 +1,7 @@
+SYNTHETIC SNF REFERRAL | Nella Virelda
+MRN SYN-P3 | DOB 1951-02-14 | Encounter SYN-E3
+Admitted 2026-09-01. SNF transfer planned; date pending.
+Active diagnoses: deconditioning and epilepsy.
+History notes explicitly negate pneumonia. Atrial fibrillation is recorded in the patient's mother.
+Care: therapy assessment and transfer equipment.
+Current transfer assistance is unclear: two finalized records with the same effective time disagree. Confirm with therapy.

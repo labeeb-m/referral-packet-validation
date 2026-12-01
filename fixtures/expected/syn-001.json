@@ -1,0 +1,55 @@
+{
+  "case_id": "syn-001",
+  "synthetic": true,
+  "variants": {
+    "01": {
+      "description": "Correct referral with similar medication names preserved.",
+      "expected_findings": []
+    },
+    "02": {
+      "description": "Acetaminophen dose changed while tablet strength stayed the same.",
+      "expected_findings": [
+        {
+          "field_path": "medications[acetaminophen].prescribed_dose",
+          "status": "CONTRADICTED",
+          "reason_code": "incorrect_dose"
+        }
+      ]
+    },
+    "03": {
+      "description": "Equivalent acetaminophen dose expressed in grams.",
+      "expected_findings": [
+        {
+          "field_path": "medications[acetaminophen].prescribed_dose",
+          "status": "MATCHED",
+          "reason_code": "equivalent_units"
+        }
+      ]
+    },
+    "04": {
+      "description": "Hydralazine advice copied from the superseded order.",
+      "expected_findings": [
+        {
+          "field_path": "medications[hydralazine].frequency",
+          "status": "CONTRADICTED",
+          "reason_code": "stale_order"
+        }
+      ]
+    },
+    "05": {
+      "description": "Hydralazine instruction assigned to look-alike name hydroxyzine.",
+      "expected_findings": [
+        {
+          "field_path": "medications[hydralazine]",
+          "status": "MISSING",
+          "reason_code": "omitted_medication"
+        },
+        {
+          "field_path": "medications[hydroxyzine].prescribed_dose",
+          "status": "CONTRADICTED",
+          "reason_code": "similar_name_substitution"
+        }
+      ]
+    }
+  }
+}

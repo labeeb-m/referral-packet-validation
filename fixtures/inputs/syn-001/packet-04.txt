@@ -1,0 +1,11 @@
+SYNTHETIC SNF REFERRAL | Maren Tesselwyck
+MRN SYN-P1 | DOB 1956-03-22 | Encounter SYN-E1
+Admitted 2026-10-03. SNF transfer planned; date pending.
+Active diagnosis: closed left ankle fracture.
+Medications on the current record:
+- Acetaminophen tablet, strength 500 mg; 500 mg by mouth every 8 hours as needed for pain.
+- Hydralazine tablet, strength 25 mg; 25 mg by mouth three times daily.
+- Hydroxyzine tablet, strength 10 mg; 10 mg by mouth nightly as needed for itching.
+No known allergies.
+Mobility: one-person assist with front-wheeled walker for transfers.
+Care: nursing skin checks and physical therapy for transfers.

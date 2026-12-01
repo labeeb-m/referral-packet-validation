@@ -1,0 +1,8 @@
+SYNTHETIC SNF REFERRAL | Oren Fallowmere
+MRN SYN-P2 | DOB 1949-07-08 | Encounter SYN-E2
+Admitted 2026-08-07. SNF transfer pending confirmation.
+Active diagnosis: deconditioning after hospitalization.
+Allergy: penicillin, rash, moderate.
+Mobility: two-person assist for stand-pivot transfers using a gait belt.
+ADLs: assistance with dressing. No unassisted ambulation documented.
+Care: physical therapy and a wheelchair.

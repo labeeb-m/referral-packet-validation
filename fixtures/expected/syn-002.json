@@ -1,0 +1,30 @@
+{
+  "case_id": "syn-002",
+  "synthetic": true,
+  "variants": {
+    "01": {
+      "description": "Correct referral. A discharge date is pending.",
+      "expected_findings": []
+    },
+    "02": {
+      "description": "Allergy information omitted.",
+      "expected_findings": [
+        {
+          "field_path": "allergies.entries[penicillin]",
+          "status": "MISSING",
+          "reason_code": "documented_allergy_omitted"
+        }
+      ]
+    },
+    "03": {
+      "description": "Number of people needed for mobility assistance omitted.",
+      "expected_findings": [
+        {
+          "field_path": "functional_status.people_required_for_assistance",
+          "status": "MISSING",
+          "reason_code": "assistance_qualifier_omitted"
+        }
+      ]
+    }
+  }
+}
