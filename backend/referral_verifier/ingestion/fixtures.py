@@ -41,6 +41,17 @@ def _within(directory: Path, name: str) -> Path:
     return path
 
 
+def read_fixture_manifest(inputs_root: Path, case_id: str) -> tuple[Path, FixtureManifest]:
+    """Read an approved synthetic input manifest."""
+    if not _CASE_ID.fullmatch(case_id):
+        raise ValueError("invalid fixture case ID")
+    directory = _within(inputs_root.resolve(), case_id)
+    manifest = FixtureManifest.model_validate_json(_within(directory, "manifest.json").read_bytes())
+    if not manifest.synthetic or manifest.case_id != case_id:
+        raise ValueError("fixture manifest must identify the requested synthetic case")
+    return directory, manifest
+
+
 def load_fixture_case(
     inputs_root: Path,
     case_id: str,
@@ -49,12 +60,7 @@ def load_fixture_case(
     limits: IngestionLimits = DEFAULT_LIMITS,
 ) -> IngestedCase:
     """Load one packet variant and its sources from the synthetic input directory."""
-    if not _CASE_ID.fullmatch(case_id):
-        raise ValueError("invalid fixture case ID")
-    directory = _within(inputs_root.resolve(), case_id)
-    manifest = FixtureManifest.model_validate_json(_within(directory, "manifest.json").read_bytes())
-    if not manifest.synthetic or manifest.case_id != case_id:
-        raise ValueError("fixture manifest must identify the requested synthetic case")
+    directory, manifest = read_fixture_manifest(inputs_root, case_id)
     try:
         packet = manifest.packets[packet_id]
     except KeyError:

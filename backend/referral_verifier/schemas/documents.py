@@ -80,6 +80,7 @@ class IngestedDocument(FrozenModel):
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     pages: tuple[PageText, ...] = Field(min_length=1)
     original_bytes: bytes = Field(repr=False, exclude=True)
+    review_draft: bool = False
 
     @model_validator(mode="after")
     def validate_snapshot(self) -> Self:
