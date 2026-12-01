@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "referral-verifier"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.11,<3",
+    "PyMuPDF>=1.26,<2",
+    "fastapi>=0.121,<1",
+    "httpx>=0.28,<1",
+    "uvicorn>=0.38,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+tokenizers = ["tiktoken>=0.11,<1"]
+
+[project.scripts]
+referral-verify = "referral_verifier.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["referral_verifier*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
