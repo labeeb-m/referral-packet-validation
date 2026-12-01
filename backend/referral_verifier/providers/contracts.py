@@ -96,6 +96,18 @@ class FailureCode(StrEnum):
     INVALID_JSON = "invalid_json"
     INVALID_SCHEMA = "invalid_schema"
     ATTEMPT_LIMIT = "attempt_limit"
+    EVALUATION_BUDGET = "evaluation_budget"
+
+
+_ACTIONS = {
+    FailureCode.NETWORK: "Check the backend's connection to the model provider.",
+    FailureCode.TIMEOUT: "Check provider availability or reduce the synthetic input size.",
+    FailureCode.OUTPUT_LIMIT: "The model response exceeded the output token limit.",
+    FailureCode.INVALID_RESPONSE: "Check that the model and endpoint support this request format.",
+    FailureCode.INVALID_SCHEMA: "The returned JSON did not match the verification schema.",
+    FailureCode.INVALID_JSON: "The provider did not return valid JSON.",
+    FailureCode.EVALUATION_BUDGET: "The configured evaluation budget stopped further requests.",
+}
 
 
 class ProviderError(Exception):
@@ -106,12 +118,18 @@ class ProviderError(Exception):
         retryable: bool = False,
         usage: TokenUsage | None = None,
         reported_model: str | None = None,
+        http_status: int | None = None,
+        provider_error_code: str | None = None,
+        action: str | None = None,
     ) -> None:
         super().__init__(code.value)
         self.code = code
         self.retryable = retryable
         self.usage = usage
         self.reported_model = reported_model
+        self.http_status = http_status
+        self.provider_error_code = provider_error_code
+        self.action = action or _ACTIONS.get(code)
 
 
 class ModelProvider(Protocol):

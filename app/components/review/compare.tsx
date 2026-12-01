@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { GitCompareArrows } from "lucide-react";
+import pilot from "@/docs/gemini-pilot.json";
 import benchmark from "@/docs/heldout-benchmark.json";
 import type { Mode, RunRecord, Status } from "@/lib/review-data";
 import { cost, duration, fieldPath, fieldTitle, modes } from "@/lib/review-view";
@@ -47,10 +48,11 @@ export function ComparePanel({ entries, version, busy, available, onRun }: {
           <tbody>{entries.map(({ mode, record, error }) => {
             const result = record?.result;
             return <tr key={mode}><th scope="row">{modes[mode]}</th>
-              <td>{error ? <span className="inline-error">{error}</span> : result ? <RunLabel status={result.status} /> : "Running…"}</td>
+              <td>{error ? <span className="inline-error">{error}</span> : result ? <><RunLabel status={result.status} />{result.replay && <span className="mini-tag">Precomputed</span>}</> : "Running…"}</td>
               <td>{result ? duration(result.elapsed_ms) : "—"}</td>
-              <td>{result ? (result.metrics?.llm_requests ?? result.attempts.length) : "—"}</td>
-              <td>{result ? (result.reported_usage.input_tokens + result.reported_usage.output_tokens).toLocaleString() : "—"}</td>
+              <td>{result ? result.replay ? "0 live" : (result.metrics?.llm_requests ?? result.attempts.length) : "—"}</td>
+              <td>{result ? (result.reported_usage.input_tokens + result.reported_usage.output_tokens).toLocaleString()
+                + (result.replay ? " recorded" : "") : "—"}</td>
               <td>{result ? cost(result.estimated_cost_usd) : "—"}</td><td>{result?.counts_by_status.UNCERTAIN ?? "—"}</td></tr>;
           })}</tbody>
         </table></div>
@@ -69,7 +71,7 @@ export function ComparePanel({ entries, version, busy, available, onRun }: {
       <section className="benchmark-note" aria-labelledby="heldout-title">
         <h3 id="heldout-title">Held-out synthetic benchmark</h3>
         <p>{benchmark.selected.patients} patients, {benchmark.selected.packets} packets, {benchmark.selected.claims.toLocaleString()} labeled claims.
-          V3 and V4 used offline components. Live model benchmarks are unavailable.</p>
+          V3 and V4 used offline components.</p>
         <div className="table-wrap"><table className="data-table" aria-labelledby="heldout-title">
           <thead><tr><th>Mode</th><th>Discrepancy F1</th><th>Strict recall</th><th>Review-trigger recall</th><th>Median runtime</th></tr></thead>
           <tbody>{benchmark.modes.map(({ mode, metrics }) => <tr key={mode}>
@@ -80,6 +82,22 @@ export function ComparePanel({ entries, version, busy, available, onRun }: {
               <td>{formatPercent(metrics.reviewRecall)}</td>
               <td>{duration(metrics.medianMs)}</td>
             </> : <td colSpan={4}>Unavailable</td>}
+          </tr>)}</tbody>
+        </table></div>
+      </section>
+      <section className="benchmark-note" aria-labelledby="live-pilot-title">
+        <h3 id="live-pilot-title">Live Gemini pilot</h3>
+        <p>Recorded with {pilot.model}. All four modes were evaluated on {pilot.selection.packets} of {pilot.plannedPackets} planned packets,
+          covering {pilot.selection.claims} labeled claims and {pilot.goldDiscrepancies} discrepancies. Timings include quota pacing.</p>
+        <div className="table-wrap"><table className="data-table" aria-labelledby="live-pilot-title">
+          <thead><tr><th>Mode</th><th>Strict detections</th><th>Discrepancy F1</th><th>Review-trigger recall</th><th>Requests</th><th>Median runtime</th></tr></thead>
+          <tbody>{pilot.modes.map((mode) => <tr key={mode.mode}>
+            <th scope="row">{mode.mode}</th>
+            <td>{mode.strictTruePositives}/{pilot.goldDiscrepancies}</td>
+            <td>{formatPercent(mode.strictF1)}</td>
+            <td>{formatPercent(mode.reviewRecall)}</td>
+            <td>{mode.requests}</td>
+            <td>{duration(mode.medianMs)}</td>
           </tr>)}</tbody>
         </table></div>
       </section>

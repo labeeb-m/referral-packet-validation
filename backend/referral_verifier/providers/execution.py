@@ -110,6 +110,9 @@ class ModelExecution:
                 request_elapsed_ms=(perf_counter() - started) * 1000,
                 estimated_input_tokens=input_tokens, usage=error.usage,
                 reported_model=error.reported_model,
+                http_status=error.http_status,
+                provider_error_code=error.provider_error_code,
+                action=error.action,
             ))
             if not error.retryable:
                 break

@@ -1,0 +1,538 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "mode": "v1",
+      "recorded_at": "2026-12-01T19:47:38.930079Z",
+      "input_sha256": "b34de1df8d33c5f1264821117a496b368111da8cd92dffad96f9ff4a28e92c1a",
+      "result": {
+        "schema_version": 1,
+        "run_id": "2d005d29785449229eec40bbc03a0177",
+        "case_id": "syn-001",
+        "pipeline": "v1_llm_only",
+        "provider": "google_gemini",
+        "mocked": false,
+        "status": "COMPLETE",
+        "config": {
+          "model": "gemini-3.5-flash-lite",
+          "model_version": null,
+          "context_tokens": 1048576,
+          "max_output_tokens": 8192,
+          "tokenizer": "utf8_bytes",
+          "context_reserve_tokens": 256,
+          "output_mode": "strict_schema",
+          "timeout_seconds": 60.0,
+          "max_retries": 0,
+          "max_attempts_per_run": 36,
+          "pricing": null
+        },
+        "profile_id": "prototype-snf",
+        "profile_revision": 1,
+        "profile_sha256": "fb252cd77eff3f7b460688282db6c9783d2ce8726e75d420e55959ab1a0ca2fd",
+        "prompt_version": "v1-baseline-1.0.0",
+        "prompt_sha256": "868a214d5088ad8b36f570a81f7ec8dca7a791a47b871da27f7a5f663842c995",
+        "comparison_input": "originals_and_observations",
+        "coverage": [
+          {
+            "document_id": "cab5f68f4eb26fe4b7ee5b8a71756a7057f324fb1815dd89c3dd054b6e24eef6",
+            "role": "source_record",
+            "total_pages": 1,
+            "unavailable_pages": [],
+            "extracted_pages": [
+              1
+            ],
+            "compared_pages": [
+              1
+            ],
+            "available_characters": 190,
+            "extracted_characters": 190,
+            "compared_characters": 190,
+            "original_characters_compared": 190,
+            "assessed_categories": [],
+            "unassessed_categories": [],
+            "extraction_methods": [],
+            "assessed_categories_by_method": {}
+          },
+          {
+            "document_id": "683c3cb81b007777bf8e78171b7ed0a8df47f8bf8242a5537b3bb17aa32f9c62",
+            "role": "source_record",
+            "total_pages": 1,
+            "unavailable_pages": [],
+            "extracted_pages": [
+              1
+            ],
+            "compared_pages": [
+              1
+            ],
+            "available_characters": 130,
+            "extracted_characters": 130,
+            "compared_characters": 130,
+            "original_characters_compared": 130,
+            "assessed_categories": [],
+            "unassessed_categories": [],
+            "extraction_methods": [],
+            "assessed_categories_by_method": {}
+          },
+          {
+            "document_id": "64a3ddea283bfa821c9237b1f255cc0d622279970458cebc465f34cc780359de",
+            "role": "source_record",
+            "total_pages": 1,
+            "unavailable_pages": [],
+            "extracted_pages": [
+              1
+            ],
+            "compared_pages": [
+              1
+            ],
+            "available_characters": 1347,
+            "extracted_characters": 1347,
+            "compared_characters": 1347,
+            "original_characters_compared": 1347,
+            "assessed_categories": [],
+            "unassessed_categories": [],
+            "extraction_methods": [],
+            "assessed_categories_by_method": {}
+          },
+          {
+            "document_id": "7f2f589f49546ac6823fdc01f3b1c28dc07a36a2f8791479aa70a59cff4653ef",
+            "role": "source_record",
+            "total_pages": 1,
+            "unavailable_pages": [],
+            "extracted_pages": [
+              1
+            ],
+            "compared_pages": [
+              1
+            ],
+            "available_characters": 84,
+            "extracted_characters": 84,
+            "compared_characters": 84,
+            "original_characters_compared": 84,
+            "assessed_categories": [],
+            "unassessed_categories": [],
+            "extraction_methods": [],
+            "assessed_categories_by_method": {}
+          },
+          {
+            "document_id": "e97b24577d67a6474d5ebfe7a0ba7ddbb100b4f5ed897047637fd8e1a4668cb5",
+            "role": "source_record",
+            "total_pages": 1,
+            "unavailable_pages": [],
+            "extracted_pages": [
+              1
+            ],
+            "compared_pages": [
+              1
+            ],
+            "available_characters": 221,
+            "extracted_characters": 221,
+            "compared_characters": 221,
+            "original_characters_compared": 221,
+            "assessed_categories": [],
+            "unassessed_categories": [],
+            "extraction_methods": [],
+            "assessed_categories_by_method": {}
+          },
+          {
+            "document_id": "4c8b0d0ffddae8d831c68e1e3ade78435f73b6766aafdb81803273ed68e47c39",
+            "role": "referral_packet",
+            "total_pages": 1,
+            "unavailable_pages": [],
+            "extracted_pages": [
+              1
+            ],
+            "compared_pages": [
+              1
+            ],
+            "available_characters": 620,
+            "extracted_characters": 620,
+            "compared_characters": 620,
+            "original_characters_compared": 620,
+            "assessed_categories": [],
+            "unassessed_categories": [],
+            "extraction_methods": [],
+            "assessed_categories_by_method": {}
+          }
+        ],
+        "findings": [
+          {
+            "finding_id": "2d005d29785449229eec40bbc03a0177:1",
+            "case_id": "syn-001",
+            "field_path": "patient_identity.full_name",
+            "claim_id": null,
+            "status": "MATCHED",
+            "reason_code": "EXACT_AGREEMENT",
+            "explanation": "Both the source admission history and referral packet agree on the patient's full name as Maren Tesselwyck.",
+            "source_evidence": [
+              {
+                "field_path": "patient_identity.full_name",
+                "raw_value": "Maren Tesselwyck",
+                "normalized_value": "Maren Tesselwyck",
+                "document_id": "cab5f68f4eb26fe4b7ee5b8a71756a7057f324fb1815dd89c3dd054b6e24eef6",
+                "document_role": "source_record",
+                "document_type": "admission_history",
+                "effective_at": "2026-10-03",
+                "location": {
+                  "page_number": 1,
+                  "start": 28,
+                  "end": 44
+                },
+                "quote": "Maren Tesselwyck",
+                "method": "model",
+                "context": null,
+                "qualifiers": []
+              }
+            ],
+            "packet_evidence": [
+              {
+                "field_path": "patient_identity.full_name",
+                "raw_value": "Maren Tesselwyck",
+                "normalized_value": "Maren Tesselwyck",
+                "document_id": "4c8b0d0ffddae8d831c68e1e3ade78435f73b6766aafdb81803273ed68e47c39",
+                "document_role": "referral_packet",
+                "document_type": "referral_packet",
+                "effective_at": "2026-10-07",
+                "location": {
+                  "page_number": 1,
+                  "start": 0,
+                  "end": 41
+                },
+                "quote": "SYNTHETIC SNF REFERRAL | Maren Tesselwyck",
+                "method": "model",
+                "context": null,
+                "qualifiers": []
+              }
+            ],
+            "suggested_correction": null,
+            "method": "semantic",
+            "review_status": "PENDING",
+            "correction": null,
+            "superseded_source_evidence": [],
+            "source_scope_document_ids": [],
+            "packet_scope_document_ids": []
+          },
+          {
+            "finding_id": "2d005d29785449229eec40bbc03a0177:2",
+            "case_id": "syn-001",
+            "field_path": "hospitalization.encounter_id",
+            "claim_id": null,
+            "status": "MATCHED",
+            "reason_code": "EXACT_AGREEMENT",
+            "explanation": "Both sources match on encounter ID SYN-E1.",
+            "source_evidence": [
+              {
+                "field_path": "hospitalization.encounter_id",
+                "raw_value": "SYN-E1",
+                "normalized_value": "SYN-E1",
+                "document_id": "cab5f68f4eb26fe4b7ee5b8a71756a7057f324fb1815dd89c3dd054b6e24eef6",
+                "document_role": "source_record",
+                "document_type": "admission_history",
+                "effective_at": "2026-10-03",
+                "location": {
+                  "page_number": 1,
+                  "start": 98,
+                  "end": 104
+                },
+                "quote": "SYN-E1",
+                "method": "model",
+                "context": null,
+                "qualifiers": []
+              }
+            ],
+            "packet_evidence": [
+              {
+                "field_path": "hospitalization.encounter_id",
+                "raw_value": "SYN-E1",
+                "normalized_value": "SYN-E1",
+                "document_id": "4c8b0d0ffddae8d831c68e1e3ade78435f73b6766aafdb81803273ed68e47c39",
+                "document_role": "referral_packet",
+                "document_type": "referral_packet",
+                "effective_at": "2026-10-07",
+                "location": {
+                  "page_number": 1,
+                  "start": 72,
+                  "end": 88
+                },
+                "quote": "Encounter SYN-E1",
+                "method": "model",
+                "context": null,
+                "qualifiers": []
+              }
+            ],
+            "suggested_correction": null,
+            "method": "semantic",
+            "review_status": "PENDING",
+            "correction": null,
+            "superseded_source_evidence": [],
+            "source_scope_document_ids": [],
+            "packet_scope_document_ids": []
+          },
+          {
+            "finding_id": "2d005d29785449229eec40bbc03a0177:3",
+            "case_id": "syn-001",
+            "field_path": "hospitalization.discharge_date",
+            "claim_id": null,
+            "status": "MATCHED",
+            "reason_code": "EXACT_AGREEMENT",
+            "explanation": "Both discharge planning and the referral packet indicate that transfer is planned with no confirmed discharge date.",
+            "source_evidence": [
+              {
+                "field_path": "hospitalization.discharge_date",
+                "raw_value": "Plan: skilled nursing facility transfer. No confirmed date.",
+                "normalized_value": null,
+                "document_id": "e97b24577d67a6474d5ebfe7a0ba7ddbb100b4f5ed897047637fd8e1a4668cb5",
+                "document_role": "source_record",
+                "document_type": "discharge_planning",
+                "effective_at": "2026-10-07",
+                "location": {
+                  "page_number": 1,
+                  "start": 38,
+                  "end": 97
+                },
+                "quote": "Plan: skilled nursing facility transfer. No confirmed date.",
+                "method": "model",
+                "context": null,
+                "qualifiers": [
+                  "no confirmed date"
+                ]
+              }
+            ],
+            "packet_evidence": [
+              {
+                "field_path": "hospitalization.discharge_date",
+                "raw_value": null,
+                "normalized_value": null,
+                "document_id": "4c8b0d0ffddae8d831c68e1e3ade78435f73b6766aafdb81803273ed68e47c39",
+                "document_role": "referral_packet",
+                "document_type": "referral_packet",
+                "effective_at": "2026-10-07",
+                "location": {
+                  "page_number": 1,
+                  "start": 110,
+                  "end": 145
+                },
+                "quote": "SNF transfer planned; date pending.",
+                "method": "model",
+                "context": null,
+                "qualifiers": [
+                  "pending",
+                  "planned"
+                ]
+              }
+            ],
+            "suggested_correction": null,
+            "method": "semantic",
+            "review_status": "PENDING",
+            "correction": null,
+            "superseded_source_evidence": [],
+            "source_scope_document_ids": [],
+            "packet_scope_document_ids": []
+          },
+          {
+            "finding_id": "2d005d29785449229eec40bbc03a0177:4",
+            "case_id": "syn-001",
+            "field_path": "medications[].prescribed_dose",
+            "claim_id": null,
+            "status": "CONTRADICTED",
+            "reason_code": "DOSAGE_CONFLICT",
+            "explanation": "The active source medication order lists Acetaminophen strength as 500 mg with a prescribed dose of 500 mg by mouth every 8 hours. The packet lists a dose of 1000 mg by mouth every 8 hours, which contradicts the source order record.",
+            "source_evidence": [
+              {
+                "field_path": "medications[].prescribed_dose",
+                "raw_value": null,
+                "normalized_value": null,
+                "document_id": "64a3ddea283bfa821c9237b1f255cc0d622279970458cebc465f34cc780359de",
+                "document_role": "source_record",
+                "document_type": "medication_orders",
+                "effective_at": "2026-10-06",
+                "location": {
+                  "pointer": "/orders/0",
+                  "span": {
+                    "page_number": 1,
+                    "start": 260,
+                    "end": 619
+                  }
+                },
+                "quote": "{\n      \"medication\": \"Acetaminophen\",\n      \"formulation\": \"tablet\",\n      \"strength\": {\n        \"amount\": 500,\n        \"unit\": \"mg\"\n      },\n      \"prescribed_dose\": {\n        \"amount\": 500,\n        \"unit\": \"mg\"\n      },\n      \"route\": \"oral\",\n      \"frequency\": \"every 8 hours\",\n      \"prn\": true,\n      \"indication\": \"pain\",\n      \"status\": \"active\"\n    }",
+                "method": "model",
+                "context": null,
+                "qualifiers": [
+                  "active",
+                  "prn",
+                  "indication: pain"
+                ]
+              }
+            ],
+            "packet_evidence": [
+              {
+                "field_path": "medications[].prescribed_dose",
+                "raw_value": "Acetaminophen tablet, strength 500 mg; 1000 mg by mouth every 8 hours as needed for pain.",
+                "normalized_value": "Acetaminophen tablet, strength 500 mg; 1000 mg by mouth every 8 hours as needed for pain.",
+                "document_id": "4c8b0d0ffddae8d831c68e1e3ade78435f73b6766aafdb81803273ed68e47c39",
+                "document_role": "referral_packet",
+                "document_type": "referral_packet",
+                "effective_at": "2026-10-07",
+                "location": {
+                  "page_number": 1,
+                  "start": 229,
+                  "end": 318
+                },
+                "quote": "Acetaminophen tablet, strength 500 mg; 1000 mg by mouth every 8 hours as needed for pain.",
+                "method": "model",
+                "context": null,
+                "qualifiers": [
+                  "as needed",
+                  "by mouth",
+                  "every 8 hours"
+                ]
+              }
+            ],
+            "suggested_correction": "Acetaminophen tablet, strength 500 mg; 500 mg by mouth every 8 hours as needed for pain.",
+            "method": "semantic",
+            "review_status": "PENDING",
+            "correction": null,
+            "superseded_source_evidence": [],
+            "source_scope_document_ids": [],
+            "packet_scope_document_ids": []
+          },
+          {
+            "finding_id": "2d005d29785449229eec40bbc03a0177:5",
+            "case_id": "syn-001",
+            "field_path": "allergies",
+            "claim_id": null,
+            "status": "MATCHED",
+            "reason_code": "EXACT_AGREEMENT",
+            "explanation": "Both the source allergy record and the referral packet document an explicit no-known-allergies statement.",
+            "source_evidence": [
+              {
+                "field_path": "allergies",
+                "raw_value": "No known allergies documented on October 6, 2026.",
+                "normalized_value": "No known allergies",
+                "document_id": "7f2f589f49546ac6823fdc01f3b1c28dc07a36a2f8791479aa70a59cff4653ef",
+                "document_role": "source_record",
+                "document_type": "allergy_record",
+                "effective_at": "2026-10-06",
+                "location": {
+                  "page_number": 1,
+                  "start": 34,
+                  "end": 83
+                },
+                "quote": "No known allergies documented on October 6, 2026.",
+                "method": "model",
+                "context": null,
+                "qualifiers": [
+                  "documented on October 6, 2026"
+                ]
+              }
+            ],
+            "packet_evidence": [
+              {
+                "field_path": "allergies",
+                "raw_value": "No known allergies.",
+                "normalized_value": "No known allergies.",
+                "document_id": "4c8b0d0ffddae8d831c68e1e3ade78435f73b6766aafdb81803273ed68e47c39",
+                "document_role": "referral_packet",
+                "document_type": "referral_packet",
+                "effective_at": "2026-10-07",
+                "location": {
+                  "page_number": 1,
+                  "start": 469,
+                  "end": 488
+                },
+                "quote": "No known allergies.",
+                "method": "model",
+                "context": null,
+                "qualifiers": []
+              }
+            ],
+            "suggested_correction": null,
+            "method": "semantic",
+            "review_status": "PENDING",
+            "correction": null,
+            "superseded_source_evidence": [],
+            "source_scope_document_ids": [],
+            "packet_scope_document_ids": []
+          }
+        ],
+        "counts_by_status": {
+          "MATCHED": 4,
+          "CONTRADICTED": 1,
+          "MISSING": 0,
+          "UNSUPPORTED": 0,
+          "UNCERTAIN": 0,
+          "NOT_APPLICABLE": 0
+        },
+        "attempts": [
+          {
+            "purpose": "extract_source_record",
+            "outcome": "ok",
+            "request_elapsed_ms": 5131.304599999567,
+            "estimated_input_tokens": 10072,
+            "usage": {
+              "input_tokens": 1992,
+              "output_tokens": 2542
+            },
+            "reported_model": "gemini-3.5-flash-lite",
+            "http_status": null,
+            "provider_error_code": null,
+            "action": null
+          },
+          {
+            "purpose": "extract_referral_packet",
+            "outcome": "ok",
+            "request_elapsed_ms": 8949.756699999853,
+            "estimated_input_tokens": 6817,
+            "usage": {
+              "input_tokens": 1063,
+              "output_tokens": 2127
+            },
+            "reported_model": "gemini-3.5-flash-lite",
+            "http_status": null,
+            "provider_error_code": null,
+            "action": null
+          },
+          {
+            "purpose": "compare",
+            "outcome": "ok",
+            "request_elapsed_ms": 9768.153100001655,
+            "estimated_input_tokens": 25044,
+            "usage": {
+              "input_tokens": 5650,
+              "output_tokens": 1799
+            },
+            "reported_model": "gemini-3.5-flash-lite",
+            "http_status": null,
+            "provider_error_code": null,
+            "action": null
+          }
+        ],
+        "reported_usage": {
+          "input_tokens": 8705,
+          "output_tokens": 6468
+        },
+        "token_usage_complete": true,
+        "estimated_cost_usd": null,
+        "elapsed_ms": 23929.349300004105,
+        "warnings": [],
+        "limitations": [
+          "Verbatim evidence checks establish provenance. Clinical interpretation is model-generated.",
+          "Text-only ingestion cannot assess images or scanned content.",
+          "Finding counts describe classifications. Accuracy requires independent ground truth."
+        ],
+        "metrics": {
+          "ingestion_ms": 49.73990000144113,
+          "extraction_ms": 14104.457800000091,
+          "verification_ms": 9773.681000002398,
+          "llm_requests": 3,
+          "deterministic_extractions": 0,
+          "llm_extractions": 27,
+          "deterministic_verifications": 0,
+          "semantic_verifications": 5,
+          "unresolved_findings": 0
+        },
+        "precedence_policy_sha256": null,
+        "replay": null
+      }
+    }
+  ]
+}

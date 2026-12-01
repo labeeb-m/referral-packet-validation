@@ -58,12 +58,19 @@ export type ReviewEvent = {
 
 type Coverage = { document_id: string; extracted_pages: number[]; unavailable_pages: number[]; unassessed_categories: string[] };
 
+type ProviderAttempt = {
+  http_status?: number | null;
+  provider_error_code?: string | null;
+  action?: string | null;
+};
+
 export type Result = {
   run_id: string; status: RunStatus; provider: string; mocked: boolean;
   findings: Finding[]; coverage: Coverage[]; counts_by_status: Record<Status, number>;
   warnings: string[]; elapsed_ms: number; estimated_cost_usd: string | null;
   reported_usage: { input_tokens: number; output_tokens: number }; token_usage_complete: boolean;
-  attempts: unknown[]; metrics: { llm_requests: number } | null;
+  attempts: ProviderAttempt[]; metrics: { llm_requests: number } | null;
+  replay?: { original_run_id: string; recorded_at: string; input_sha256: string } | null;
 };
 
 export type RunRecord = {

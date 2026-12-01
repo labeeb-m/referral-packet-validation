@@ -41,6 +41,8 @@ async def run_pipeline(
 
 
 def with_ingestion_timing(run: VerificationRun, elapsed_ms: float) -> VerificationRun:
+    if run.replay is not None:
+        return run
     metrics = run.metrics
     if metrics is not None:
         metrics = metrics.model_copy(update={"ingestion_ms": elapsed_ms})

@@ -18,7 +18,7 @@ export default defineConfig({
       command: '"' + python + '" -B -m uvicorn referral_verifier.api:app --app-dir backend --host 127.0.0.1 --port 8015',
       url: backend + "/api/v1/review/cases",
       env: { REFERRAL_REVIEW_DB: join(tmpdir(), "referral-e2e-" + randomUUID() + ".sqlite3"),
-        OPENAI_API_KEY: "", REFERRAL_LLM_API_KEY: "" },
+        REFERRAL_PUBLIC_DEMO: "1", OPENAI_API_KEY: "", GEMINI_API_KEY: "", REFERRAL_LLM_API_KEY: "" },
       timeout: 60_000,
     },
     {

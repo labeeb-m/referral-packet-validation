@@ -4,7 +4,6 @@ import argparse
 import asyncio
 import csv
 import json
-import os
 import platform
 import sys
 from datetime import datetime, timezone
@@ -20,9 +19,9 @@ import pydantic
 from ..ingestion.documents import IngestionError
 from ..pipelines.runner import PipelineMode, run_pipeline, with_ingestion_timing
 from ..pipelines.trace import observe_verification
-from ..providers.chat import ChatProvider
 from ..providers.contracts import ProviderError
-from ..runtime import SettingsError, _provider_url, model_config_from_env
+from ..replay import input_identity
+from ..runtime import SettingsError, _provider_url, model_config_from_env, provider_name, provider_session
 from ..schemas.completeness import SNF_PROFILE
 from ..verification.reconciliation import DEFAULT_SOURCE_POLICY, SourcePolicy
 from .ablations import ABLATIONS, run_ablation
@@ -82,6 +81,7 @@ def _freeze(args, dataset: dict, plan: list[str], config, source_policy, selecti
         ],
         "architectures": plan,
         "provider_enabled": args.live,
+        "provider": provider_name() if config else None,
         "provider_url": _provider_url() if config else None,
         "model": config.model_dump(mode="json") if config else None,
         "pricing_source": args.pricing_source if config and config.pricing else None,
@@ -159,6 +159,7 @@ async def _one(args, selection, mode, provider, config, policy, *, pass_name: st
     }
     raw = {
         **labels, "failure": failure, "timestamp_utc": _time(),
+        "inputs": input_identity(case) if case is not None else None,
         "run": result.model_dump(mode="json") if result else None,
         "observations": [serial_observation(item) for item in observations],
     }
@@ -186,15 +187,12 @@ def _variability(first_rows: list[dict], repeat_rows: list[dict]) -> dict:
 
 def _live_settings(args):
     if not args.live:
-        return None, None
-    api_key = (os.environ.get("REFERRAL_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
-    if not api_key:
-        raise SettingsError("Live evaluation requires REFERRAL_LLM_API_KEY or OPENAI_API_KEY.")
+        return None
     config = model_config_from_env()
     if config.pricing and not args.pricing_source:
         config = config.model_copy(update={"pricing": None})
         print("Price source unspecified. The live report will use token counts without estimated cost.")
-    return config, api_key
+    return config
 
 
 async def _experiment(args, selected, plan, dataset, protocol, provider, config, policy) -> dict:
@@ -263,7 +261,7 @@ async def run(args) -> dict:
     plan = [mode.value for mode in PipelineMode] if args.mode == "all" else [args.mode]
     if args.ablations:
         plan = list(dict.fromkeys([*plan, *ABLATIONS]))
-    config, api_key = _live_settings(args)
+    config = _live_settings(args)
     if not config and all(mode in MODEL_REQUIRED for mode in plan):
         raise ValueError("The selected mode requires a configured live provider. Use --live or select a local mode.")
     policy = SourcePolicy.model_validate_json(args.source_policy.read_bytes()) if args.source_policy else DEFAULT_SOURCE_POLICY
@@ -278,10 +276,8 @@ async def run(args) -> dict:
         raise ValueError("Use a new or empty output directory to preserve existing benchmark records.")
     _dump(args.output / "protocol.json", protocol)
     if config:
-        async with httpx.AsyncClient(
-            base_url=_provider_url(), headers={"Authorization": f"Bearer {api_key}"}, follow_redirects=False
-        ) as client:
-            summary = await _experiment(args, selected, plan, dataset, protocol, ChatProvider(client), config, policy)
+        async with provider_session() as provider:
+            summary = await _experiment(args, selected, plan, dataset, protocol, provider, config, policy)
     else:
         summary = await _experiment(args, selected, plan, dataset, protocol, None, None, policy)
     _dump(args.output / "summary.json", summary)

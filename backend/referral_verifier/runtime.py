@@ -2,6 +2,7 @@
 
 import json
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import httpx
@@ -12,6 +13,8 @@ from .ingestion.fixtures import load_fixture_case
 from .pipelines.runner import PipelineMode, run_pipeline
 from .providers.chat import ChatProvider
 from .providers.contracts import ModelConfig
+from .providers.gemini import GeminiProvider
+from .replay import DEFAULT_REPLAY_FILE, find_replay
 from .schemas.documents import IngestedCase
 from .schemas.run import VerificationRun
 from .verification.reconciliation import DEFAULT_SOURCE_POLICY, SourcePolicy
@@ -61,8 +64,26 @@ def model_config_from_env() -> ModelConfig:
     return config
 
 
-def _provider_url() -> str:
-    supplied = os.environ.get("REFERRAL_LLM_BASE_URL", "https://api.openai.com/v1")
+def public_demo_enabled() -> bool:
+    return os.environ.get("REFERRAL_PUBLIC_DEMO", "").strip().lower() not in {"", "0", "false", "off", "no"}
+
+
+def provider_name() -> str:
+    name = os.environ.get("REFERRAL_LLM_PROVIDER", "openai").strip().lower()
+    if name not in {"openai", "gemini"}:
+        raise SettingsError("Set REFERRAL_LLM_PROVIDER to openai or gemini.")
+    return name
+
+
+def api_key_from_env(name: str) -> str:
+    alias = "GEMINI_API_KEY" if name == "gemini" else "OPENAI_API_KEY"
+    return (os.environ.get("REFERRAL_LLM_API_KEY") or os.environ.get(alias) or "").strip()
+
+
+def _provider_url(name: str | None = None) -> str:
+    name = name or provider_name()
+    default = "https://generativelanguage.googleapis.com/v1beta" if name == "gemini" else "https://api.openai.com/v1"
+    supplied = os.environ.get("REFERRAL_LLM_BASE_URL", default)
     try:
         url = TypeAdapter(AnyHttpUrl).validate_python(supplied)
     except ValidationError:
@@ -84,21 +105,43 @@ def _source_policy(pipeline: PipelineMode) -> SourcePolicy:
         raise SettingsError("Invalid REFERRAL_SOURCE_POLICY JSON.") from None
 
 
+@asynccontextmanager
+async def provider_session():
+    if public_demo_enabled():
+        raise SettingsError("Public demo mode disables external model requests.")
+    name = provider_name()
+    key = api_key_from_env(name)
+    if not key:
+        alias = "GEMINI_API_KEY" if name == "gemini" else "OPENAI_API_KEY"
+        raise SettingsError(f"Set REFERRAL_LLM_API_KEY or {alias} for the live provider.")
+    if name == "gemini":
+        headers, provider_type = {"x-goog-api-key": key}, GeminiProvider
+    else:
+        headers, provider_type = {"Authorization": f"Bearer {key}"}, ChatProvider
+    async with httpx.AsyncClient(base_url=_provider_url(name), headers=headers, follow_redirects=False) as client:
+        yield provider_type(client)
+
+
 async def verify_with_environment(
     case: IngestedCase, *, pipeline: PipelineMode = PipelineMode.V1
 ) -> VerificationRun:
     if pipeline is PipelineMode.RULES:
         return await run_pipeline(case, pipeline)
-    api_key = (os.environ.get("REFERRAL_LLM_API_KEY") or os.environ.get("OPENAI_API_KEY") or "").strip()
     policy = _source_policy(pipeline)
-    if not api_key and pipeline in (PipelineMode.V3, PipelineMode.V4):
+    if public_demo_enabled():
+        replay_file = Path(os.environ.get("REFERRAL_DEMO_REPLAY_FILE", DEFAULT_REPLAY_FILE))
+        replay = find_replay(case, pipeline, replay_file)
+        if replay is not None:
+            return replay
+        if pipeline in (PipelineMode.V3, PipelineMode.V4):
+            return await run_pipeline(case, pipeline, source_policy=policy)
+        raise SettingsError(
+            "This synthetic input has no matching precomputed run for this mode. "
+            "Choose Rules only or V4 for a new verification."
+        )
+    name = provider_name()
+    if not api_key_from_env(name) and pipeline in (PipelineMode.V3, PipelineMode.V4):
         return await run_pipeline(case, pipeline, source_policy=policy)
     config = model_config_from_env()
-    if not api_key:
-        raise SettingsError("Set REFERRAL_LLM_API_KEY or OPENAI_API_KEY for the live provider.")
-    async with httpx.AsyncClient(
-        base_url=_provider_url(),
-        headers={"Authorization": f"Bearer {api_key}"},
-        follow_redirects=False,
-    ) as client:
-        return await run_pipeline(case, pipeline, provider=ChatProvider(client), config=config, source_policy=policy)
+    async with provider_session() as provider:
+        return await run_pipeline(case, pipeline, provider=provider, config=config, source_policy=policy)

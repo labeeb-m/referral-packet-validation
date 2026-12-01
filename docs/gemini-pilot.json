@@ -1,0 +1,294 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "completedAtUtc": "2026-12-01T19:59:31.886669+00:00",
+  "selection": {
+    "patients": 4,
+    "source_documents": 21,
+    "packets": 4,
+    "claims": 148
+  },
+  "plannedPackets": 5,
+  "attemptedRuns": 18,
+  "pairedPackets": [
+    [
+      "eval-009",
+      "01"
+    ],
+    [
+      "eval-011",
+      "03"
+    ],
+    [
+      "eval-014",
+      "04"
+    ],
+    [
+      "eval-021",
+      "05"
+    ]
+  ],
+  "goldDiscrepancies": 5,
+  "budget": {
+    "limits": {
+      "requests": 60,
+      "reserved_tokens": 3000000,
+      "requests_per_minute": 6,
+      "input_tokens_per_minute": 200000
+    },
+    "requests_sent": 60,
+    "tokens_reserved": 1780720,
+    "reported_input_tokens": 270162,
+    "reported_output_tokens": 118342,
+    "requests_with_usage": 59,
+    "reported_model": "gemini-3.5-flash-lite",
+    "stop_reason": "request_limit"
+  },
+  "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-01T19:47:12.940387+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "b3a93808b36ff0ef320e5458e6cb4129a260f1c60a999f006dfce27c1c591c53",
+    "evaluation_sha256": "2600b35f61fb8cbb48e2b4972f52e95d1de2360246318e94dc7dea078fba1c1e",
+    "partition": "heldout",
+    "selection": [
+      {
+        "case_id": "eval-009",
+        "packet_id": "01"
+      },
+      {
+        "case_id": "eval-011",
+        "packet_id": "03"
+      },
+      {
+        "case_id": "eval-014",
+        "packet_id": "04"
+      },
+      {
+        "case_id": "eval-021",
+        "packet_id": "05"
+      },
+      {
+        "case_id": "eval-023",
+        "packet_id": "04"
+      }
+    ],
+    "architectures": [
+      "v1",
+      "v2",
+      "v3",
+      "v4"
+    ],
+    "provider_enabled": true,
+    "provider": "gemini",
+    "provider_url": "https://generativelanguage.googleapis.com/v1beta/",
+    "model": {
+      "model": "gemini-3.5-flash-lite",
+      "model_version": null,
+      "context_tokens": 1048576,
+      "max_output_tokens": 8192,
+      "tokenizer": "utf8_bytes",
+      "context_reserve_tokens": 256,
+      "output_mode": "strict_schema",
+      "timeout_seconds": 60.0,
+      "max_retries": 0,
+      "max_attempts_per_run": 36,
+      "pricing": null
+    },
+    "pricing_source": null,
+    "source_policy": {
+      "policy_id": "synthetic-snf-source-precedence",
+      "revision": 1,
+      "medication_authorities": [
+        "medication_orders"
+      ],
+      "diagnosis_authorities": [],
+      "require_same_encounter": true,
+      "require_finalized": true
+    },
+    "completeness_profile": {
+      "profile_id": "prototype-snf",
+      "revision": 1,
+      "description": "Synthetic prototype profile. Requirements express project policy.",
+      "rules": [
+        {
+          "field_path": "patient_identity.full_name",
+          "requirement": "required",
+          "required_when": null,
+          "rationale": "Identify the patient named by the referral."
+        },
+        {
+          "field_path": "hospitalization.encounter_id",
+          "requirement": "required",
+          "required_when": null,
+          "rationale": "Identify the episode covered by the referral."
+        },
+        {
+          "field_path": "medications[].prescribed_dose",
+          "requirement": "conditionally_required",
+          "required_when": "relevant_medication_listed",
+          "rationale": "Document dose for a listed medication when the rule applies."
+        },
+        {
+          "field_path": "hospitalization.discharge_date",
+          "requirement": "conditionally_required",
+          "required_when": "discharge_date_finalized",
+          "rationale": "A planned transfer may be pending a finalized date."
+        },
+        {
+          "field_path": "allergies",
+          "requirement": "required",
+          "required_when": null,
+          "rationale": "Document allergies or an explicit no-known-allergies statement."
+        },
+        {
+          "field_path": "clinical_summary",
+          "requirement": "optional",
+          "required_when": null,
+          "rationale": "Narrative summary text varies by packet."
+        },
+        {
+          "field_path": "patient_identity.blood_group",
+          "requirement": "not_applicable",
+          "required_when": null,
+          "rationale": "Blood group falls outside this prototype profile."
+        }
+      ]
+    },
+    "packet_timeout_seconds": 240,
+    "repeat_first": null,
+    "comparable_f1_margin": 0.05,
+    "environment": {
+      "python": "3.13.1",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "pydantic": "2.11.10",
+      "pymupdf": "1.28.2",
+      "httpx": "0.28.1"
+    },
+    "smoke_selection": [
+      "syn-001",
+      "02"
+    ],
+    "free_project_declared": true,
+    "pilot_limits": {
+      "requests": 60,
+      "reserved_tokens": 3000000,
+      "requests_per_minute": 6,
+      "input_tokens_per_minute": 200000
+    }
+  },
+  "smoke": {
+    "packetId": "02",
+    "caseId": "syn-001",
+    "inputSha256": "b34de1df8d33c5f1264821117a496b368111da8cd92dffad96f9ff4a28e92c1a",
+    "runtimeMs": 23929.349300004105,
+    "reportedUsage": {
+      "input_tokens": 8705,
+      "output_tokens": 6468
+    },
+    "requests": 3,
+    "status": "COMPLETE"
+  },
+  "sourceHashes": {
+    "smoke": "c4699b29586de8158bad4855aefa301e17137585d0bc5d2373c3697097378a04",
+    "summary": "ac5e83aec1b34fd347e03902dd2a474397481c8a2dd55371d99bfd2f350a570a",
+    "predictions": "7c24cb2611a628c6d0b500933df5f5a5cc49ed37e63bc0f5c0295af68fb9994c"
+  },
+  "archiveSha256": "7239eead7cf49d3618b653bcca8749e80bc01d48b99b5230635d75c767df3f62",
+  "modes": [
+    {
+      "mode": "V1",
+      "attemptedPackets": 5,
+      "strictTruePositives": 0,
+      "strictFalsePositives": 1,
+      "strictFalseNegatives": 5,
+      "strictRecall": 0.0,
+      "strictF1": 0.0,
+      "statusAccuracy": 0.0,
+      "reviewRecall": 0.2,
+      "extractionF1": 0.08333333333333333,
+      "reviewFields": 14,
+      "falseReviewAlarms": 8,
+      "runStatuses": {
+        "PARTIAL": 4
+      },
+      "medianMs": 32898.681849999775,
+      "p95Ms": null,
+      "requests": 12,
+      "inputTokens": 100072,
+      "outputTokens": 31391,
+      "usageComplete": true
+    },
+    {
+      "mode": "V2",
+      "attemptedPackets": 5,
+      "strictTruePositives": 0,
+      "strictFalsePositives": 0,
+      "strictFalseNegatives": 5,
+      "strictRecall": 0.0,
+      "strictF1": 0.0,
+      "statusAccuracy": 0.006756756756756757,
+      "reviewRecall": 0.2,
+      "extractionF1": 0.16489361702127658,
+      "reviewFields": 34,
+      "falseReviewAlarms": 28,
+      "runStatuses": {
+        "PARTIAL": 4
+      },
+      "medianMs": 69421.4042500007,
+      "p95Ms": null,
+      "requests": 25,
+      "inputTokens": 67728,
+      "outputTokens": 57236,
+      "usageComplete": false
+    },
+    {
+      "mode": "V3",
+      "attemptedPackets": 4,
+      "strictTruePositives": 1,
+      "strictFalsePositives": 0,
+      "strictFalseNegatives": 4,
+      "strictRecall": 0.2,
+      "strictF1": 0.3333333333333333,
+      "statusAccuracy": 0.9324324324324325,
+      "reviewRecall": 1.0,
+      "extractionF1": 0.9897510980966325,
+      "reviewFields": 25,
+      "falseReviewAlarms": 5,
+      "runStatuses": {
+        "COMPLETE": 2,
+        "PARTIAL": 2
+      },
+      "medianMs": 9895.455949999814,
+      "p95Ms": null,
+      "requests": 6,
+      "inputTokens": 38674,
+      "outputTokens": 2821,
+      "usageComplete": true
+    },
+    {
+      "mode": "V4",
+      "attemptedPackets": 4,
+      "strictTruePositives": 3,
+      "strictFalsePositives": 0,
+      "strictFalseNegatives": 2,
+      "strictRecall": 0.6,
+      "strictF1": 0.75,
+      "statusAccuracy": 0.9527027027027027,
+      "reviewRecall": 1.0,
+      "extractionF1": 0.9897510980966325,
+      "reviewFields": 24,
+      "falseReviewAlarms": 4,
+      "runStatuses": {
+        "COMPLETE": 3,
+        "PARTIAL": 1
+      },
+      "medianMs": 10786.167200001728,
+      "p95Ms": null,
+      "requests": 6,
+      "inputTokens": 38674,
+      "outputTokens": 3512,
+      "usageComplete": true
+    }
+  ]
+}

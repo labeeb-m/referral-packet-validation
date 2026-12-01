@@ -1,11 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test("review a real synthetic discrepancy, accept its correction, and reverify the draft", async ({ page }, testInfo) => {
+test("replay Gemini without a key, then review and reverify a fresh deterministic result", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Referral packet review" })).toBeVisible();
   await page.getByRole("combobox", { name: "Patient case", exact: true }).selectOption("syn-002");
   await expect(page.getByTestId("packet-text")).toContainText("Oren Fallowmere");
   await page.getByRole("combobox", { name: "Patient case", exact: true }).selectOption("syn-001");
+  await page.getByRole("combobox", { name: "Referral packet", exact: true }).selectOption("02");
+  await expect(page.getByTestId("packet-text")).toContainText("1000 mg");
+  await page.getByRole("combobox", { name: "Verification mode", exact: true }).selectOption("v1");
+  await page.getByRole("button", { name: "Run verification" }).click();
+  await expect(page.getByText("Precomputed result", { exact: true })).toBeVisible();
+  await expect(page.getByText(/This replay made zero live requests/)).toBeVisible();
+  await expect(page.getByText("3 recorded requests")).toBeVisible();
+
   await page.getByRole("combobox", { name: "Referral packet", exact: true }).selectOption("04");
   await expect(page.getByTestId("packet-text")).toContainText("three times daily");
   await page.getByRole("button", { name: "Documents and uploads" }).click();
@@ -16,7 +24,7 @@ test("review a real synthetic discrepancy, accept its correction, and reverify t
 
   await page.getByRole("combobox", { name: "Verification mode", exact: true }).selectOption("v2");
   await page.getByRole("button", { name: "Run verification" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: /REFERRAL_LLM_MODEL|API_KEY/ })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: /no matching precomputed run/ })).toBeVisible();
   await page.getByRole("combobox", { name: "Verification mode", exact: true }).selectOption("v4");
   await page.getByRole("button", { name: "Run verification" }).click();
   await expect(page.getByText("Verification is incomplete.")).toBeVisible();
@@ -48,6 +56,8 @@ test("review a real synthetic discrepancy, accept its correction, and reverify t
   const benchmark = page.getByRole("table", { name: "Held-out synthetic benchmark" });
   await expect(benchmark.getByRole("row", { name: /V1.*Unavailable/ })).toBeVisible();
   await expect(benchmark.getByRole("row", { name: /V4 offline/ })).toContainText("%");
+  const pilot = page.getByRole("table", { name: "Live Gemini pilot" });
+  await expect(pilot.getByRole("row", { name: /^V4/ })).toContainText("3/5");
   await page.getByRole("button", { name: "Run comparison" }).click();
   const metrics = page.getByRole("table", { name: "Verification metrics by mode" });
   await expect(metrics.getByText("Partial result")).toHaveCount(2);

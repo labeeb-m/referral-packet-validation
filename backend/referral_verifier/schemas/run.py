@@ -1,5 +1,6 @@
 """Evaluation-compatible result envelope for a single verification run."""
 
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
@@ -40,6 +41,9 @@ class ModelAttempt(FrozenModel):
     estimated_input_tokens: int
     usage: TokenUsage | None = None
     reported_model: str | None = None
+    http_status: int | None = Field(default=None, ge=100, le=599)
+    provider_error_code: str | None = None
+    action: str | None = None
 
 
 class RunMetrics(FrozenModel):
@@ -52,6 +56,12 @@ class RunMetrics(FrozenModel):
     deterministic_verifications: int
     semantic_verifications: int
     unresolved_findings: int
+
+
+class ReplayInfo(FrozenModel):
+    original_run_id: str
+    recorded_at: datetime
+    input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class VerificationRun(FrozenModel):
@@ -81,3 +91,4 @@ class VerificationRun(FrozenModel):
     limitations: tuple[str, ...]
     metrics: RunMetrics | None = None
     precedence_policy_sha256: str | None = None
+    replay: ReplayInfo | None = None

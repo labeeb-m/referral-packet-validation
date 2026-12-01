@@ -14,25 +14,7 @@ from .contracts import (
 )
 
 
-def _error_for(response: httpx.Response) -> ProviderError:
-    if response.status_code in (401, 403):
-        return ProviderError(FailureCode.AUTH)
-    if response.status_code == 429:
-        return ProviderError(FailureCode.RATE_LIMIT, retryable=True)
-    if response.status_code in (408, 504):
-        return ProviderError(FailureCode.TIMEOUT, retryable=True)
-    if response.status_code >= 500:
-        return ProviderError(FailureCode.API_ERROR, retryable=True)
-    if response.status_code in (400, 413, 422):
-        try:
-            code = response.json()["error"]["code"]
-        except (ValueError, KeyError, TypeError):
-            code = None
-        if response.status_code == 413 or code in (
-            "context_length_exceeded", "context_window_exceeded", "model_context_window_exceeded"
-        ):
-            return ProviderError(FailureCode.CONTEXT)
-    return ProviderError(FailureCode.API_ERROR)
+from .errors import error_for
 
 
 def _usage(body: dict) -> TokenUsage | None:
@@ -75,7 +57,7 @@ class ChatProvider:
         except httpx.RequestError:
             raise ProviderError(FailureCode.NETWORK, retryable=True) from None
         if not response.is_success:
-            raise _error_for(response)
+            raise error_for(response)
 
         usage = None
         reported_model = None

@@ -31,6 +31,9 @@ class MockProvider:
                 retryable=step.retryable,
                 usage=step.usage,
                 reported_model=step.reported_model,
+                http_status=step.http_status,
+                provider_error_code=step.provider_error_code,
+                action=step.action,
             )
         if isinstance(step, Completion):
             return step

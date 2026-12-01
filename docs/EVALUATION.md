@@ -44,6 +44,40 @@ To record estimates, set `REFERRAL_LLM_PRICING` to the provider's model-specific
 | `report.md` | Overview of the measured comparison |
 | `evidence_probe.json` | Citation validation and blind-acceptance control with `--ablations` |
 
+## Bounded Gemini pilot
+
+Use a Google AI Studio project on the Free tier with billing disabled. The pilot uses only bundled synthetic records. Google lists free-tier input and output for Gemini 3.5 Flash-Lite. The project dashboard determines the current model-specific request and token quotas. [Model and context](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) · [Pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [Rate limits](https://aistudio.google.com/docs/rate-limits)
+
+From `backend/` in PowerShell, use the hidden prompt to set the key for this terminal. Choose caps at or below the available project quota. Use a fresh output directory on each explicitly authorized run.
+
+```powershell
+$env:REFERRAL_LLM_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Gemini API key" -AsSecureString)).Password
+$env:REFERRAL_LLM_PROVIDER = "gemini"
+$env:REFERRAL_LLM_MODEL = "gemini-3.5-flash-lite"
+$env:REFERRAL_LLM_CONTEXT_TOKENS = "1048576"
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.live --free-project --output .data/evaluation/gemini-pilot --max-requests 60 --max-reserved-tokens 3000000 --max-rpm 6 --max-input-tpm 200000
+```
+
+For a smoke-only run add `--smoke-only`. The smoke uses `syn-001 / 02` and requires structured source extraction, packet extraction, comparison, complete usage reporting, and at least one finding with both source and packet evidence. Source interpretation can still be uncertain. Gemini uses `generateContent` with a JSON Schema and validates the returned object with the same local schemas as OpenAI. [Gemini structured output](https://aistudio.google.com/docs/structured-output)
+
+The five held-out packets were selected by fixture characteristics before live model results. Architectures are rotated within each packet.
+
+| Packet | Selection characteristic |
+| --- | --- |
+| eval-009 / 01 | Clean control |
+| eval-011 / 03 | Stale medication order |
+| eval-014 / 04 | Conflicting functional evidence and omission |
+| eval-021 / 05 | Long source, identity discrepancy, and unsupported narrative |
+| eval-023 / 04 | Allergen substitution and omission |
+
+The budget covers both phases. The runner makes no automatic retries, reserves estimated input plus the full output cap before each request, and paces provider dispatch against configured RPM and input TPM. Reservations use UTF-8 bytes plus context overhead as a conservative local estimate. The runner reconciles actual usage when returned and halts if it exceeds a reservation. A quota or access error, or a non-retryable HTTP 400 or 422 provider request rejection, stops further live requests. Output reservations exclude unsent attempts. Packet timing includes client-side pacing and cannot be interpreted as unthrottled model latency.
+
+Outputs include the frozen protocol, `smoke.json`, raw predictions and exact input hashes, packet and claim CSVs, and the aggregate report. Paired metrics use packets where all four mode attempts fit within the budget. Interrupted attempts still appear in the raw export. The report records requests sent separately from attempts blocked before dispatch and whether the provider supplied usage. The pilot uses no configured paid token rates. A fixed five-packet pilot can demonstrate compatibility and expose failure modes. Its sample cannot establish comparative accuracy.
+
+The December 1, 2026 run in `backend/.data/evaluation/gemini-pilot-02` passed the smoke with three Gemini requests. It saved 18 held-out mode attempts, of which 16 covered four complete V1–V4 pairs with 148 labeled claims and five discrepancies. The fifth packet contributed two attempts before the 60-request cap. One HTTP 503 left V2 token usage incomplete. The measured summary and the smoke plus all 18 mode attempts are bundled in portable files. The detailed CSVs and extraction traces remain in the local run directory. [Measured snapshot and protocol](gemini-pilot.json) · [Run archive](gemini-pilot-runs.jsonl)
+
+Set `REFERRAL_PUBLIC_DEMO=1` for keyless deployment. The included `fixtures/replays/live.json` contains the passing V1 smoke. The release check matched the original input and per-document hashes and verified every stored citation against its referenced source or packet. Edited drafts and different packets cannot reuse that run. Keep the broader local output directory and all provider keys out of the deployment.
+
 ## Metric definitions
 
 - **Verification.** Join predictions to stable field and entity keys. Collapse duplicate predictions. Conflicting predicted statuses become `AMBIGUOUS_OUTPUT`, with a review trigger if any of the emitted statuses would trigger review. A missing emission becomes `NO_FINDING`. Gold explicitly allows silence on designated optional or inapplicable fields for exact status scoring. Such fields still count in coverage.

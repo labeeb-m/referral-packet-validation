@@ -5,7 +5,7 @@
 
 This prototype verifies a fictional referral packet against its associated medical records, links its findings to source text, and lets a reviewer revise and recheck a separate packet draft. The evaluation tests whether a hybrid architecture can preserve discrepancy detection while reducing model use and reviewer effort.
 
-On 80 held-out packets from 16 patients, the offline portion of V4 caught 32 of 60 gold discrepancies explicitly, compared with 24 for rules-only. Strict F1 rose from 57.1% to 69.6%. Both routed 52 of 60 issues to review. V4 generated more review items and more known claim-level false alarms overall. All measured runs were partial and made zero live requests. The study supports normalization and source precedence on this corpus. Comparative performance against the LLM-only baseline remains open because no provider credential was configured.
+On 80 held-out packets from 16 patients, offline V4 caught 32 of 60 gold discrepancies explicitly, compared with 24 for rules-only. Strict F1 rose from 57.1% to 69.6%. Both routed 52 of 60 issues to review. V4 generated more review items and more known claim-level false alarms overall. The offline runs were partial and made zero live requests. A separate live Gemini pilot paired four packets. V4 caught three of five gold discrepancies, and the quota cap left the fifth planned packet unpaired. The data support targeted follow-up on normalization, source precedence, and field alignment. A larger live sample is needed for a comparative performance claim.
 
 ## Why the workflow matters
 
@@ -92,6 +92,27 @@ Every first-pass run in the table was marked partial. There were no failed local
 
 The isolated citation probe accepted the good reference and rejected all four malformed citations. Blind acceptance accepted all four. The design supports exact citation checking for document provenance. Gold-span overlap and correct interpretation still require independent evaluation. The measured discrepancies justify keeping normalized value comparison and scoped temporal reconciliation. Efficiency and accuracy relative to live V1 remain unmeasured.
 
+### Live Gemini pilot and public deployment
+
+A separate, quota-bounded Gemini pilot uses a single bundled V1 packet as a structured-output gate. It preselects five held-out packets by case characteristic (clean, stale order, functional conflict, long source, and allergen substitution). All four architectures use the same Gemini model settings. The shared budget counts requests from the smoke and pilot, limits conservatively reserved tokens, and stops on quota exhaustion. Incomplete pairs are retained in the raw export and excluded from paired metrics. Pilot timings include pacing, so the Windows offline timing table above remains a separate experiment.
+
+The initial December 1, 2026 smoke produced two HTTP 400 responses with no reported usage or findings. After key access was verified, Gemini 3.5 Flash-Lite completed the V1 smoke on SYN-001 / 02 in 23.9 seconds. Three requests reported 8,705 input and 6,468 output tokens. The run returned four matches and one dose discrepancy. The replay preserves those findings and their validated citations. [Replay catalog](../fixtures/replays/live.json)
+
+The pilot attempted 18 pipeline runs across five held-out packets. The same model and settings were used throughout. The comparison below includes **four fully paired packets from four patients, 21 source documents and 148 gold claims**, with five gold discrepancies. The request cap interrupted the fifth packet after V1 and V2. It is retained in the archive and excluded from the comparison.
+
+| Mode | Strict detected / gold | Strict F1 | Review-trigger recall | Complete runs | Requests | Reported input / output tokens | Median runtime |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V1 | 0 / 5 | 0.0% | 20.0% | 0 / 4 | 12 | 100,072 / 31,391 | 32.9 s |
+| V2 | 0 / 5 | 0.0% | 20.0% | 0 / 4 | 25 | 67,728 / 57,236 | 69.4 s |
+| V3 | 1 / 5 | 33.3% | 100.0% | 2 / 4 | 6 | 38,674 / 2,821 | 9.9 s |
+| V4 | 3 / 5 | 75.0% | 100.0% | 3 / 4 | 6 | 38,674 / 3,512 | 10.8 s |
+
+V4 had zero strict false positives and routed both missed discrepancies to review as uncertainty. V1 had one strict false positive. On the stale-order packet, V1 reported a contradiction under an indexed order path that did not align with the gold medication key. The frozen scorer kept that output unjudged. V1 also had evidence validation failures on all four paired packets. V2 often produced unresolved extraction categories, and one request received HTTP 503 with no reported usage. These effects constrain comparisons across architectures. The sample is too small for P95 latency or for estimating generalization.
+
+Across the passing smoke, paired phase, and interrupted fifth packet, the runner sent 60 requests. The provider reported 270,162 input tokens and 118,342 output tokens across 59 requests. No paid rates were configured. Medians include quota pacing. V4 used fewer model calls on these four packets. This pilot cannot establish a production cost or latency advantage. [Measured snapshot](gemini-pilot.json) · [Archived synthetic runs](gemini-pilot-runs.jsonl) · [Pilot protocol](EVALUATION.md#bounded-gemini-pilot)
+
+The public-demo runtime disables the external provider at the backend. It still supports fresh deterministic verification. A recorded result can be replayed only on the original synthetic inputs and is marked as precomputed. Its historical token usage and latency remain available with the replay provenance. Edited drafts use the deterministic path. This keeps deployed LLM cost at zero while retaining the source-linked review workflow.
+
 ## Representative findings and failure modes
 
 | Case / packet | Gold issue or control | Offline V4 outcome |
@@ -120,7 +141,7 @@ Use synthetic data only. There is no clinical validation, real EHR integration, 
 
 ## Recommended experiments
 
-1. Pair V1–V4 on a bounded live sample with the same deployment, profile, settings and patient split. Record failed and partial runs, prompt versions, and provider usage. Expand after confirming budget and coverage.
+1. Improve field alignment and evidence extraction on development cases, then repeat the paired comparison on a larger unseen patient cohort. Keep the model settings and completeness profile fixed and log partial outcomes and usage.
 2. Independently author a new patient-held-out corpus with harder narrative, broader document types, and more anomalies. Use multiple reviewers to adjudicate disagreements and cluster uncertainty estimates by patient.
 3. Test selective retrieval and review prioritization on missed omissions, allergy conflicts, and out-of-scope narrative claims. Then measure reviewer time and decision agreement in a blinded workflow study.
 
