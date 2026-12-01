@@ -27,6 +27,10 @@ class DocumentCoverage(FrozenModel):
     extracted_characters: int
     compared_characters: int
     original_characters_compared: int
+    assessed_categories: tuple[str, ...] = ()
+    unassessed_categories: tuple[str, ...] = ()
+    extraction_methods: tuple[str, ...] = ()
+    assessed_categories_by_method: dict[str, tuple[str, ...]] = Field(default_factory=dict)
 
 
 class ModelAttempt(FrozenModel):
@@ -38,6 +42,18 @@ class ModelAttempt(FrozenModel):
     reported_model: str | None = None
 
 
+class RunMetrics(FrozenModel):
+    ingestion_ms: float | None = None
+    extraction_ms: float
+    verification_ms: float
+    llm_requests: int
+    deterministic_extractions: int
+    llm_extractions: int
+    deterministic_verifications: int
+    semantic_verifications: int
+    unresolved_findings: int
+
+
 class VerificationRun(FrozenModel):
     schema_version: int = 1
     run_id: str
@@ -46,7 +62,7 @@ class VerificationRun(FrozenModel):
     provider: str
     mocked: bool
     status: RunStatus
-    config: ModelConfig
+    config: ModelConfig | None
     profile_id: str
     profile_revision: int
     profile_sha256: str
@@ -63,3 +79,5 @@ class VerificationRun(FrozenModel):
     elapsed_ms: float = Field(ge=0)
     warnings: tuple[str, ...]
     limitations: tuple[str, ...]
+    metrics: RunMetrics | None = None
+    precedence_policy_sha256: str | None = None

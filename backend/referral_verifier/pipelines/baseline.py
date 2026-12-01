@@ -9,7 +9,7 @@ from ..providers.contracts import FailureCode, ModelConfig, ModelProvider, Provi
 from ..providers.execution import ModelExecution
 from ..schemas.completeness import SNF_PROFILE, CompletenessProfile
 from ..schemas.documents import DocumentRole, IngestedCase
-from ..schemas.run import ComparisonInput, DocumentCoverage, VerificationRun
+from ..schemas.run import ComparisonInput, DocumentCoverage, RunMetrics, VerificationRun
 from ..schemas.verification import FindingStatus, RunStatus, VerificationFinding
 from .baseline_contracts import ExtractedObservations, FindingsDraft
 from .baseline_findings import validate_extraction, validate_findings
@@ -151,6 +151,7 @@ async def verify_synthetic_case(
     packet_units = [] if auth_failed else await _extract_role(
         execution, packet, profile, warnings, reserve_attempts=1
     )
+    verification_started = perf_counter()
     units = tuple(source_units + packet_units)
     extracted = tuple(item for unit in units for item in unit.documents)
     compared: tuple[InputDocument, ...] = ()
@@ -191,6 +192,7 @@ async def verify_synthetic_case(
                 else RunStatus.PARTIAL
             )
 
+    verification_ms = (perf_counter() - verification_started) * 1000
     attempts = tuple(execution.attempts)
     usage = TokenUsage(
         input_tokens=sum(item.usage.input_tokens for item in attempts if item.usage is not None),
@@ -221,6 +223,16 @@ async def verify_synthetic_case(
         attempts=attempts, reported_usage=usage, token_usage_complete=usage_complete,
         estimated_cost_usd=cost, elapsed_ms=(perf_counter() - started) * 1000,
         warnings=tuple(dict.fromkeys(warnings)),
+        metrics=RunMetrics(
+            extraction_ms=(verification_started - started) * 1000,
+            verification_ms=verification_ms,
+            llm_requests=len(attempts),
+            deterministic_extractions=0,
+            llm_extractions=sum(len(unit.response.observations) for unit in units),
+            deterministic_verifications=0,
+            semantic_verifications=len(findings),
+            unresolved_findings=counts[FindingStatus.UNCERTAIN],
+        ),
         limitations=(
             "Verbatim evidence checks establish provenance. Clinical interpretation is model-generated.",
             "Text-only ingestion cannot assess images or scanned content.",
