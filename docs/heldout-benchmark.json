@@ -1,0 +1,114 @@
+{
+  "datasetVersion": "synthetic-referral-1",
+  "datasetSha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+  "engineSha256": "cef6aa0f35131f624bf801c375304d6e4b276118bffd4cc49cfdc22344aea891",
+  "evaluatorSha256": "c239940f64e3c3f2bd58c4edef332e4636abe4a0e63e7a5e3d3b35d572022182",
+  "finishedAtUtc": "2026-12-01T04:32:56.267652+00:00",
+  "environment": {
+    "python": "3.13.1",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pydantic": "2.11.10",
+    "pymupdf": "1.28.2",
+    "httpx": "0.28.1"
+  },
+  "providerEnabled": false,
+  "selected": {
+    "patients": 16,
+    "source_documents": 85,
+    "packets": 80,
+    "claims": 2946
+  },
+  "modes": [
+    {
+      "mode": "V1 LLM-only",
+      "metrics": null,
+      "unavailableReason": "This architecture or ablation requires live model extraction."
+    },
+    {
+      "mode": "V2 LLM extraction",
+      "metrics": null,
+      "unavailableReason": "This architecture or ablation requires live model extraction."
+    },
+    {
+      "mode": "V3 offline",
+      "metrics": {
+        "f1": 0.5714285714285714,
+        "strictRecall": 0.4,
+        "reviewRecall": 0.8666666666666667,
+        "precision": 1.0,
+        "statusAccuracy": 0.9422946367956552,
+        "falsePositives": 0,
+        "falseNegatives": 36,
+        "verificationCoverage": 0.9857433808553971,
+        "medianMs": 243.74265000005835,
+        "p95Ms": 863.2138049990317,
+        "partialRuns": 80,
+        "extractionF1": 0.9907578558225508,
+        "reviewFields": 371,
+        "falseAlarms": 101,
+        "llmRequests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": null,
+        "repeatVariability": {
+          "repeated_claims": 286,
+          "changed_statuses": 0
+        }
+      }
+    },
+    {
+      "mode": "V4 offline",
+      "metrics": {
+        "f1": 0.6956521739130435,
+        "strictRecall": 0.5333333333333333,
+        "reviewRecall": 0.8666666666666667,
+        "precision": 1.0,
+        "statusAccuracy": 0.9405974202308215,
+        "falsePositives": 0,
+        "falseNegatives": 28,
+        "verificationCoverage": 0.9857433808553971,
+        "medianMs": 243.2789499998762,
+        "p95Ms": 988.3169299992005,
+        "partialRuns": 80,
+        "extractionF1": 0.9907578558225508,
+        "reviewFields": 384,
+        "falseAlarms": 114,
+        "llmRequests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": null,
+        "repeatVariability": {
+          "repeated_claims": 286,
+          "changed_statuses": 0
+        }
+      }
+    },
+    {
+      "mode": "Rules only",
+      "metrics": {
+        "f1": 0.5714285714285714,
+        "strictRecall": 0.4,
+        "reviewRecall": 0.8666666666666667,
+        "precision": 1.0,
+        "statusAccuracy": 0.9422946367956552,
+        "falsePositives": 0,
+        "falseNegatives": 36,
+        "verificationCoverage": 0.9857433808553971,
+        "medianMs": 248.6792500003503,
+        "p95Ms": 963.9906299991708,
+        "partialRuns": 80,
+        "extractionF1": 0.9907578558225508,
+        "reviewFields": 371,
+        "falseAlarms": 101,
+        "llmRequests": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "estimatedCostUsd": null,
+        "repeatVariability": {
+          "repeated_claims": 286,
+          "changed_statuses": 0
+        }
+      }
+    }
+  ]
+}

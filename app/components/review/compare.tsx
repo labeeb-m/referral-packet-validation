@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import { GitCompareArrows } from "lucide-react";
+import benchmark from "@/docs/heldout-benchmark.json";
 import type { Mode, RunRecord, Status } from "@/lib/review-data";
 import { cost, duration, fieldPath, fieldTitle, modes } from "@/lib/review-view";
 import { RunLabel, StatusLabel } from "./status";
+
+const benchmarkPercent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+
+function formatPercent(value: number | null) {
+  return value === null ? "Unavailable" : benchmarkPercent.format(value);
+}
 
 export type ComparisonEntry = { mode: Mode; record?: RunRecord; error?: string };
 
@@ -59,7 +66,23 @@ export function ComparePanel({ entries, version, busy, available, onRun }: {
               : entries[index].record ? "No finding" : "—"}</td>)}</tr>)}</tbody>
         </table></div> : <p className="empty-message">No classifications match this view. Uncheck Differences only to see all findings.</p>}
       </> : <p className="empty-message">Select at least two modes to start a comparison.</p>}
-      <p className="benchmark-note">Benchmark metrics require an independent ground-truth evaluation. This view shows verification results.</p>
+      <section className="benchmark-note" aria-labelledby="heldout-title">
+        <h3 id="heldout-title">Held-out synthetic benchmark</h3>
+        <p>{benchmark.selected.patients} patients, {benchmark.selected.packets} packets, {benchmark.selected.claims.toLocaleString()} labeled claims.
+          V3 and V4 used offline components. Live model benchmarks are unavailable.</p>
+        <div className="table-wrap"><table className="data-table" aria-labelledby="heldout-title">
+          <thead><tr><th>Mode</th><th>Discrepancy F1</th><th>Strict recall</th><th>Review-trigger recall</th><th>Median runtime</th></tr></thead>
+          <tbody>{benchmark.modes.map(({ mode, metrics }) => <tr key={mode}>
+            <th scope="row">{mode}</th>
+            {metrics ? <>
+              <td>{formatPercent(metrics.f1)}</td>
+              <td>{formatPercent(metrics.strictRecall)}</td>
+              <td>{formatPercent(metrics.reviewRecall)}</td>
+              <td>{duration(metrics.medianMs)}</td>
+            </> : <td colSpan={4}>Unavailable</td>}
+          </tr>)}</tbody>
+        </table></div>
+      </section>
     </div>
   </section>;
 }

@@ -45,6 +45,9 @@ test("review a real synthetic discrepancy, accept its correction, and reverify t
   await expect(page.getByRole("combobox", { name: "Previous runs", exact: true }).locator("option")).toHaveCount(3);
 
   await page.getByRole("button", { name: "Compare modes" }).click();
+  const benchmark = page.getByRole("table", { name: "Held-out synthetic benchmark" });
+  await expect(benchmark.getByRole("row", { name: /V1.*Unavailable/ })).toBeVisible();
+  await expect(benchmark.getByRole("row", { name: /V4 offline/ })).toContainText("%");
   await page.getByRole("button", { name: "Run comparison" }).click();
   const metrics = page.getByRole("table", { name: "Verification metrics by mode" });
   await expect(metrics.getByText("Partial result")).toHaveCount(2);

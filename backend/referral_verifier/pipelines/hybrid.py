@@ -21,6 +21,7 @@ from ..verification.comparison import Outcome, compare_documents, resolve_unanim
 from ..verification.corrections import suggest_correction
 from ..verification.reconciliation import DEFAULT_SOURCE_POLICY, SourcePolicy, SourceReconciler
 from ..verification.semantic import adjudicate, semantic_fingerprint
+from .trace import report_stage
 
 
 Extract = Callable[[IngestedDocument], Awaitable[DocumentFacts]]
@@ -94,23 +95,25 @@ async def _run(
     profile: CompletenessProfile,
     pipeline: str,
     *, source_policy: SourcePolicy | None = None,
+    reconcile_sources: bool = True, semantic_enabled: bool = True,
 ) -> VerificationRun:
     started = perf_counter()
     run_id = uuid4().hex
     documents = (*case.source_records, case.referral_packet)
     extracted = tuple([await extract(document) for document in documents])
+    report_stage("hybrid_extraction", extracted)
     extraction_ms = (perf_counter() - started) * 1000
     verification_started = perf_counter()
     reconcile = (
         SourceReconciler(extracted[:-1], case.referral_packet, source_policy)
-        if source_policy else resolve_unanimous
+        if source_policy and reconcile_sources else resolve_unanimous
     )
     outcomes = compare_documents(extracted[:-1], extracted[-1:], profile, source_resolver=reconcile)
     warnings = [warning for item in extracted for warning in item.warnings]
     semantic_incomplete = False
     resolved = []
     for outcome in outcomes:
-        if source_policy:
+        if source_policy and semantic_enabled:
             outcome, warning = await adjudicate(outcome, extracted, execution)
             if warning:
                 warnings.append(warning)

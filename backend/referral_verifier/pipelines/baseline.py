@@ -21,6 +21,7 @@ from .baseline_input import (
     prompt_fingerprint,
 )
 from .baseline_prompts import PROMPT_VERSION
+from .trace import report_stage
 
 
 _SPLITTABLE = {FailureCode.CONTEXT, FailureCode.OUTPUT_LIMIT}
@@ -153,6 +154,7 @@ async def verify_synthetic_case(
     )
     verification_started = perf_counter()
     units = tuple(source_units + packet_units)
+    report_stage("baseline_extraction", units)
     extracted = tuple(item for unit in units for item in unit.documents)
     compared: tuple[InputDocument, ...] = ()
     comparison_input = None
