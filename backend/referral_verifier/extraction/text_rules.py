@@ -3,7 +3,7 @@
 import re
 from collections.abc import Mapping
 
-from ..normalization import WORDS_TO_INT, text_key
+from ..normalization import UnrecognizedValue, WORDS_TO_INT, medication_key, text_key
 from ..schemas.documents import IngestedDocument
 from ..schemas.evidence import ExtractionMethod, ValueState
 from .facts import Category, category_for
@@ -21,6 +21,7 @@ FIELD_ALIASES = {
     "hospitalization.discharge_or_transfer_status": ("discharge status", "transfer status"),
     "functional_status.activities_of_daily_living": ("adls", "activities of daily living"),
     "functional_status.mobility": ("mobility", "transfers", "ambulation"),
+    "functional_status.qualifiers_and_limitations": ("limitations", "functional limitations", "qualifiers and limitations"),
     "functional_status.assistive_devices": ("assistive devices", "mobility equipment"),
     "care_requirements.nursing": ("nursing requirements", "nursing needs"),
     "care_requirements.therapy": ("therapy requirements", "therapy needs"),
@@ -47,6 +48,10 @@ MED_LINE = re.compile(
 ORDER_LINE = re.compile(
     rf"^(?P<name>[\w-][\w -]*?)\s+(?P<strength>{AMOUNT})\s*(?P<strength_unit>{UNITS})\s+"
     rf"(?P<form>{FORM}):\s*(?P<rest>.+)$", re.I,
+)
+MED_LABEL = re.compile(rf"^Medication:\s*(?P<name>[\w -]+?),\s*(?P<form>{FORM})[.]?$", re.I)
+MED_STATUS = re.compile(
+    r"^Medication status for\s+([\w -]+?):\s*(active|held|on hold|discontinued|unknown)[.]?$", re.I,
 )
 DOSE_LINE = re.compile(
     rf"^(?P<dose>{AMOUNT})\s*(?P<unit>{UNITS})\s+"
@@ -88,6 +93,7 @@ class TextRules(RuleBuilder):
         self.page = 0
         self.start = 0
         self.line = ""
+        self.previous_medication: tuple[str, str] | None = None
 
     def quote(self):
         return citation(self.line, page=self.page, start=self.start)
@@ -116,6 +122,11 @@ class TextRules(RuleBuilder):
                 value = label[2]
             if not field:
                 continue
+            if field == "functional_status.mobility" and match and _key(match[1]) == "transfers" and (
+                ASSIST.search(value) or re.match(r"using\s+", value, re.I)
+            ):
+                # An assistance/device statement does not establish the type of mobility by itself.
+                continue
             category = category_for(field)
             found = True
             self.section = category
@@ -130,10 +141,16 @@ class TextRules(RuleBuilder):
                     continue
                 value = date[0]
             elif field.endswith("assistive_devices"):
-                value = [item[0] for item in DEVICES.finditer(value)]
-                if not value:
+                if _key(value) in {"none", "no assistive devices"}:
+                    value = []
+                elif re.search(r"\b(?:without|no|not|denies)\b", value, re.I):
                     self.unresolved.add(category)
                     continue
+                else:
+                    value = [item[0] for item in DEVICES.finditer(value)]
+                    if not value:
+                        self.unresolved.add(category)
+                        continue
             self.add(field, value, self.quote())
         return found
 
@@ -154,15 +171,24 @@ class TextRules(RuleBuilder):
 
     def medication(self, text: str) -> bool:
         match = MED_LINE.fullmatch(text) or ORDER_LINE.fullmatch(text)
-        if not match:
+        label = MED_LABEL.fullmatch(text) if match is None else None
+        if not (match or label):
             return False
+        row = match or label
         self.section = Category.MEDICATIONS
         entity = f"{self.page}:{self.start}"
-        rest = match["rest"].strip().rstrip(".")
         ref = self.quote()
+        name = row["name"].strip()
+        self.add("medications.name", name, ref, entity=entity)
+        self.add("medications.formulation", row["form"], ref, entity=entity)
+        try:
+            self.previous_medication = (medication_key(name), entity)
+        except UnrecognizedValue:
+            self.previous_medication = None
+        if match is None:
+            return True
+        rest = match["rest"].strip().rstrip(".")
         dose = DOSE_LINE.fullmatch(rest)
-        self.add("medications.name", match["name"].strip(), ref, entity=entity)
-        self.add("medications.formulation", match["form"], ref, entity=entity)
         self.add("medications.strength", {"amount": match["strength"], "unit": match["strength_unit"]},
                  ref, entity=entity)
         if not dose:
@@ -242,7 +268,7 @@ class TextRules(RuleBuilder):
         positive_transfer = bool(re.search(r"\b(?:assist\w*|stand-pivot|requires?|help|gait belt|walker)\b", text, re.I))
         if not positive_transfer and not assist:
             return False
-        if re.search(r"\b(?:unclear|unconfirmed|no longer|denies|declined|confirm|might)\b", text, re.I):
+        if re.search(r"\b(?:unclear|unconfirmed|no longer|does not|denies|declined|without|confirm|might)\b", text, re.I):
             self.unresolved.add(Category.FUNCTION)
             return False
         ref = self.quote()
@@ -267,6 +293,20 @@ class TextRules(RuleBuilder):
         return True
 
     def parse(self, text: str) -> None:
+        preceding = self.previous_medication
+        self.previous_medication = None
+        if status := MED_STATUS.fullmatch(text):
+            try:
+                name = medication_key(status[1])
+            except UnrecognizedValue:
+                name = None
+            if preceding and preceding[0] == name:
+                state = status[2].casefold()
+                self.add("medications.status", "held" if state == "on hold" else state,
+                         self.quote(), entity=preceding[1])
+            else:
+                self.unresolved.add(Category.MEDICATIONS)
+            return
         if read_text_addition(self, text, self.quote()):
             return
         key = _key(text)
@@ -305,6 +345,7 @@ class TextRules(RuleBuilder):
         for page in self.document.pages:
             self.page = page.number
             self.start = 0
+            self.previous_medication = None
             for line in page.text.splitlines(keepends=True):
                 self.line = line.rstrip("\r\n")
                 if self.line.strip():

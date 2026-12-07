@@ -18,6 +18,24 @@ def observe_verification(observer: Callable[[str, Any], None]):
         _observer.reset(token)
 
 
+_diagnostics: ContextVar[Callable[[str, dict], None] | None] = ContextVar("evaluation_diagnostics", default=None)
+
+
+@contextmanager
+def observe_diagnostics(observer: Callable[[str, dict], None]):
+    token = _diagnostics.set(observer)
+    try:
+        yield
+    finally:
+        _diagnostics.reset(token)
+
+
+def report_diagnostic(kind: str, **attributes: Any) -> None:
+    observer = _diagnostics.get()
+    if observer is not None:
+        observer(kind, attributes)
+
+
 def report_stage(stage: str, material: Any) -> None:
     observer = _observer.get()
     if observer is not None:

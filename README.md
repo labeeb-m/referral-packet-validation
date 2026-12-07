@@ -1,258 +1,107 @@
 # Referral Packet Verification Engine
 
-A hybrid AI verification engine that compares referral packets against original medical records, detects discrepancies and missing information, and proposes evidence-backed corrections for human review.
+A synthetic-data portfolio project that checks an existing hospital-to-skilled-nursing referral packet against its source records. It flags conflicting, missing, unsupported, and uncertain information, then shows the reviewer the exact excerpts behind each finding. Reviewers can revise a separate packet draft and verify it again.
 
-The project explores whether combining deterministic programming with selective LLM usage can improve documentation reliability while reducing token consumption, latency, and unnecessary manual review during patient handoffs.
+[Public demo](https://rondo-demo-six.vercel.app/) ? [Research report](docs/RESEARCH_REPORT.md) ? [Architecture](docs/ARCHITECTURE.md) ? [Benchmark data](docs/benchmark-release.json)
 
-**[Live Demo](https://rondo-demo-six.vercel.app/)** | [Research Report](docs/RESEARCH_REPORT.md) | [Engineering Summary](docs/ENGINEERING_SUMMARY.md) | [Evaluation](docs/EVALUATION.md)
+## Why build this?
 
-> The demo uses synthetic patient data and runs without external LLM calls. The backend is hosted on Render's free tier, so the first request after inactivity may take about a minute.
+A referral condenses several records into one handoff. A reviewer may have to search orders, allergy records, and therapy notes to determine whether a discrepancy reflects a stale value, a missing qualifier, or genuinely conflicting evidence. This project tests whether combining deterministic checks with selective language-model work can improve that review workflow. It is an independent experiment inspired by public discharge-coordination workflows.
 
-## Key findings
+## What it does
 
-Two experiments were conducted: a larger offline benchmark and a smaller live pilot using Gemini 3.5 Flash-Lite.
+- Ingests bundled or allowlisted synthetic PDF, UTF-8 text, and JSON files up to 5 MiB each. PDFs use extracted page text.
+- Keeps original records and packet versions intact. Findings link to checked text offsets or JSON pointers.
+- Shows discrepancies, unknowns, competing records, and processing gaps. Reviewers can accept, reject, or edit a suggestion, re-verify a draft, and inspect its SQLite history.
+- Runs independently through the browser workspace, FastAPI, or the backend CLI.
 
-| Metric | Result |
-| --- | ---: |
-| Held-out referral packets | 80 |
-| Synthetic patients in held-out set | 16 |
-| Labeled claims in held-out set | 2,946 |
-| Offline discrepancy F1 (rules-only vs. V4) | 57.1% → 69.6% |
-| Offline V4 review-trigger recall | 86.7% (52/60) |
-| Live pilot token reduction (V4 vs. V1) | 67.9% |
-| Live pilot API request reduction (V4 vs. V1) | 50% |
-| Live V4 review-trigger recall | 100% (5/5) |
+### Two-minute demo
 
-The live pilot covered only four fully paired packets. These findings are preliminary and do not establish general superiority over LLM-only verification. The detailed results and limitations are documented below.
+1. Choose **SYN-001**, **packet-04.txt**, and **V4 Full hybrid**. Verify and open **Hydralazine / Frequency**.
+2. Inspect the applicable and superseded orders. Accept the documentation correction, choose **Reverify draft**, and check **Matched** and **Audit history**.
+3. For a historical LLM replay, select **SYN-001**, **packet-02.txt**, and **V1**. This is the bundled December 1, 2026 Gemini smoke result. The UI labels it **Precomputed** and shows zero live requests.
+4. **Compare modes** can compare runs on one packet and shows archived benchmark snapshots. The final release results are in the table below and in the research report.
 
-## Motivation
+## Architecture and evolution
 
-During hospital discharge, a receiving facility relies on referral packets to understand a patient's medical history, medications, functional status, and care requirements. Information can be omitted, become outdated, or lose important context when transferred between records.
-
-This project was inspired by my research into [Rondo](https://hellorondo.com/) and its discharge coordination workflow. Rather than recreate referral packet generation or facility placement, I focused on an independent verification step that helps reviewers identify and resolve documentation inconsistencies before a handoff.
-
-The objective is not to make clinical decisions, but to reduce the effort required to locate supporting evidence and review potential errors. See the [AHRQ transitional care guide](https://www.ahrq.gov/patient-safety/settings/hospital/resource/guide/index.html) for background on care transitions.
-
-## Try the live demo
-
-### 1. Verify and correct an outdated medication instruction
-
-1. Open the [live application](https://rondo-demo-six.vercel.app/).
-2. Select **SYN-001**, **packet-04.txt**, and **V4 Full hybrid**.
-3. Run verification and open **Hydralazine / Frequency**.
-4. Inspect the highlighted source and packet excerpts, including the superseded order.
-5. Accept the suggested correction to create a separate draft, then select **Reverify draft**.
-6. Use the **Matched** filter to inspect the revised frequency. Open **Audit history** to see the recorded decision and packet version.
-
-### 2. Explore a recorded LLM verification
-
-Select **SYN-001**, **packet-02.txt**, and **V1**. This loads a genuine, previously executed Gemini result, clearly labeled **Precomputed**, with its original findings, citations, token usage, and runtime.
-
-### 3. Compare approaches
-
-Open **Compare modes** to inspect per-mode findings and usage, along with the measured held-out benchmark. Live model calls are disabled on the public deployment. Rules-only verification and the deterministic portions of V3 and V4 execute fresh.
-
-## Core functionality
-
-- Independent extraction from multiple source records and an existing referral packet.
-- Detection of contradictions, missing information, unsupported claims, and uncertainty.
-- Medication identity alignment, unit normalization, terminology matching, and source reconciliation.
-- Side-by-side document review with exact supporting text and competing evidence.
-- Evidence-backed correction proposals with accept, reject, and edit controls.
-- Versioned referral packet drafts, re-verification, and local review history.
-- Comparison of five verification approaches through a shared evaluation framework.
-
-Supported inputs include bundled synthetic cases and approved synthetic PDF, TXT, and JSON files up to 5 MiB each. Uploaded files are checked against the selected fixture's approved inputs. Text PDFs are displayed through page-level text extraction.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    A[Original medical records] --> C[Document ingestion]
-    B[Referral packet] --> C
-    C --> D[Independent information extraction]
-    D --> E[Typed observations and source references]
-    E --> F[Normalization and entity alignment]
-    F --> G[Deterministic verification and source reconciliation]
-    G --> H{Semantic review needed?}
-    H -->|Yes, provider enabled| I[Selective LLM verification]
-    H -->|No or provider unavailable| J[Findings and coverage status]
-    I --> J
-    J --> K[Evidence validation]
-    K --> L[Human review and draft correction]
-```
-
-The diagram summarizes the full hybrid (V4) workflow. Other modes use different extraction and verification strategies. When model-dependent checks cannot run, the system preserves available findings and reports incomplete coverage.
-
-### Verification approaches
+Next.js, React, and TypeScript provide a source-linked reviewer workspace. FastAPI owns document ingestion, verification and model credentials. Pydantic defines the result and observation contracts, PyMuPDF extracts text, and SQLite stores runs, review decisions and draft versions.
 
 | Mode | Extraction | Verification |
 | --- | --- | --- |
-| **V1: LLM-only** | Independent LLM extraction from source and packet documents | LLM comparison with structured findings |
-| **V2** | LLM extraction per document | Deterministic comparison |
-| **V3** | Rules with LLM fallback for unassessed categories | Deterministic comparison |
-| **V4: Full hybrid** | Same as V3 | Deterministic comparison, source precedence, and selective semantic verification |
-| **Rules only** | JSON and text rules | Deterministic comparison without model calls |
+| V1 | Model reads source and packet independently | LLM comparison with a structured response |
+| V2 | Model extracts typed observations | Deterministic alignment, normalization and comparison |
+| V3 | JSON and text rules, with a model for unassessed scope | Deterministic comparison |
+| V4 | Same extraction as V3 | Deterministic comparison with source precedence, bounded semantic adjudication where eligible, and review-only correction proposals |
+| Rules only | JSON and text rules | Deterministic comparison without a model |
 
-All approaches share result contracts, completeness profiles, and evidence integrity checks. V4 uses document authority, encounter information, and effective dates to distinguish applicable records from stale instructions. Unresolved conflicts remain visible to the reviewer.
+The engine preserves original values and normalizes comparable terms and units. It uses document authority, effective time and explicit supersession to resolve scoped record conflicts. Citation validation checks provenance for every architecture. Ambiguous identities, contradictory evidence and incomplete coverage can leave a finding uncertain. The evaluation runner freezes input and configuration hashes, tracks provider attempts and token budgets, and checkpoints completed work for resumption. [Technical design](docs/ARCHITECTURE.md) ? [Evaluation protocol](docs/EVALUATION.md)
 
-### Tech stack
+## Final measured results
 
-| Component | Technology |
+The reproducible corpus contains 24 fictional patients, 127 source document instances, 120 packets and 4,427 labeled claims. The offline regression selection included **80 packets from 16 previously inspected patients** and 2,946 claims, with zero model requests. The final Gemini pilot compared all four modes on **four packets from four patients** with 148 claims and five labeled discrepancies.
+
+| Result | Measurement |
 | --- | --- |
-| Frontend | Next.js, React, TypeScript |
-| Backend | Python, FastAPI, Pydantic |
-| Document processing | PyMuPDF, text and JSON parsers |
-| Local persistence | SQLite |
-| LLM providers | Gemini and OpenAI |
-| Testing | pytest, frontend unit tests, Playwright |
-| Deployment | Vercel (frontend), Render (backend) |
+| Offline V4 strict F1, prior audit to final | 69.6% ? 66.7% |
+| Offline V4 review-trigger recall | 86.7% ? 91.7% (52 ? 55 of 60) |
+| Offline V4 known false review alarms | 114 ? 60 |
+| Offline V4 review evidence judged to overlap gold | 61.1% ? 76.7% |
+| Offline extraction field coverage, V3/V4 | 98.2% ? 99.4% |
+| Final live strict F1, V1 / V2 / V3 / V4 | 25.0% / 0% / 33.3% / 75.0% |
+| Final live V4 model requests on the same four packets | 6 versus 19 for V1. All six were extraction calls. |
 
-See [Architecture](docs/ARCHITECTURE.md) for more details.
-
-## Evaluation and measured results
-
-The synthetic corpus contains 24 patients, 127 source document instances, and 120 referral packets. Eight patients were used for development and 16 for held-out evaluation. Expected findings were derived from authored source facts and controlled packet changes, stored separately from inference inputs, and spot-checked against source spans. Patient variants stay within the same partition.
-
-### Offline benchmark
-
-The held-out set includes 80 packets, 2,946 labeled claims, and 60 known discrepancies. No live model provider was configured for this experiment, so all measured runs were partial and made zero model requests.
-
-| Metric | Rules only / V3 offline | V4 offline |
-| --- | ---: | ---: |
-| Explicit discrepancies detected | 24/60 | 32/60 |
-| Strict precision (labeled scope) | 100% | 100% |
-| Strict recall | 40.0% | 53.3% |
-| Strict F1 | 57.1% | **69.6%** |
-| Review-trigger recall | 86.7% | 86.7% |
-| Review items | 371 | 384 |
-| Known review false alarms | 101 | 114 |
-| Median local runtime | 249 / 244 ms | 243 ms |
-
-Strict detection requires an explicit discrepancy classification. Review-trigger recall also counts true discrepancies routed to human review through uncertainty.
-
-**What the experiments showed:**
-
-- Source reconciliation identified eight additional medication discrepancies. Disabling it reduced V4 F1 to 57.1%.
-- Bypassing normalized value comparison reduced F1 to 44.1% and introduced 46 strict false positives.
-- V4 improved strict detection but generated additional review items and false alarms. Reduced reviewer workload has not been established.
-- Functional omissions, narrative claims, medication duplicates, and some allergy conflicts remain challenging.
-
-### Live Gemini pilot
-
-A separate experiment used Gemini 3.5 Flash-Lite with the same model settings across V1 through V4. Four held-out packets from four patients, containing 148 labeled claims and five known discrepancies, were fully paired. The configured 60-request cap interrupted the fifth planned packet, which was excluded from the paired comparison.
-
-| Metric | V1 | V2 | V3 | V4 |
-| --- | ---: | ---: | ---: | ---: |
-| Explicit discrepancies detected | 0/5 | 0/5 | 1/5 | **3/5** |
-| Strict F1 | 0% | 0% | 33.3% | **75.0%** |
-| Review-trigger recall | 20% | 20% | 100% | 100% |
-| API requests | 12 | 25 | 6 | 6 |
-| Reported input tokens | 100,072 | 67,728 | 38,674 | 38,674 |
-| Reported output tokens | 31,391 | 57,236 | 2,821 | 3,512 |
-| Median observed runtime | 32.9 s | 69.4 s | 9.9 s | 10.8 s |
-| Complete runs | 0/4 | 0/4 | 2/4 | 3/4 |
-
-On this sample, V4 used 67.9% fewer reported tokens and 50% fewer API requests than V1. It explicitly detected three discrepancies and routed the other two to review through uncertainty.
-
-These results should be interpreted cautiously. V1 had evidence validation and field-key alignment problems, one V2 provider request failed and returned no usage, and timing includes quota pacing. The sample is too small to establish comparative accuracy or a production cost or latency advantage.
-
-[Full research report](docs/RESEARCH_REPORT.md) | [Evaluation protocol](docs/EVALUATION.md) | [Failure analysis](docs/FAILURE_ANALYSIS.md) | [Offline benchmark data](docs/heldout-benchmark.json) | [Live pilot data](docs/gemini-pilot.json)
+V4 caught three of five live discrepancies explicitly and routed all five to review. All four V4 runs completed, while all four V1 runs were partial and one V1 request lacked token usage. In the offline regression, the verifier flagged a newly detected duplicate and kept more conflicted allergy findings uncertain. Strict F1 fell even as false review alarms decreased. These results describe synthetic experiments and workload proxies. Live cost savings, clinical performance, and reviewer time savings remain unmeasured. [Full results and denominators](docs/RESEARCH_REPORT.md)
 
 ## Run locally
 
-Requirements: Node.js 20.9 or newer and Python 3.11 or newer.
-
-From the repository root, install and start the frontend:
+Use Node.js 20.9+ and Python 3.11+. From the repository root:
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-In a second terminal, start the backend. Reuse your existing virtual environment if available.
+In a second PowerShell, start the backend in the same checkout:
 
 ```powershell
 Set-Location backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[test]"
+$env:REFERRAL_PUBLIC_DEMO = "1"
 .\.venv\Scripts\python.exe -m uvicorn referral_verifier.api:app --host 127.0.0.1 --port 8000
 ```
 
-- Review workspace: [http://localhost:3000](http://localhost:3000/)
-- FastAPI documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+Open **http://localhost:3000/** for the workspace and **http://127.0.0.1:8000/docs** for the API. The frontend uses a server-side proxy with `REFERRAL_API_URL` defaulting to `http://127.0.0.1:8000`. SQLite defaults to `backend/.data/review.sqlite3`. Set `REFERRAL_REVIEW_DB` to override it.
 
-The frontend proxy defaults to `http://127.0.0.1:8000`. Override it with `REFERRAL_API_URL` if needed. Review history and drafts are stored in `backend/.data/review.sqlite3`, with an optional `REFERRAL_REVIEW_DB` override.
+The keyless setup supports fresh Rules, V3 and V4 deterministic work and exact-input historical replay. For a separately authorized synthetic model experiment, use a backend shell with public demo mode disabled and configure the backend-only `REFERRAL_LLM_PROVIDER`, `REFERRAL_LLM_MODEL`, `REFERRAL_LLM_CONTEXT_TOKENS`, and `REFERRAL_LLM_API_KEY` settings described in the [provider and evaluation guide](docs/EVALUATION.md#bounded-gemini-pilot).
 
-### Optional live LLM configuration
+### Tests and offline reproduction
 
-Outside public demo mode, V1 and V2 require a configured model. V3 and V4 can return partial deterministic findings when model-dependent checks are unavailable.
+From the repository root, run `npm run test:review`, `npm run lint`, or `npm run build`. Install Chromium with `npx playwright install chromium` before `npm run test:e2e`.
 
-Set the following variables in the backend environment:
-
-| Variable | Purpose |
-| --- | --- |
-| `REFERRAL_LLM_PROVIDER` | Provider selection, such as `gemini` |
-| `REFERRAL_LLM_MODEL` | Model identifier |
-| `REFERRAL_LLM_CONTEXT_TOKENS` | Model context capacity |
-| `REFERRAL_LLM_API_KEY` | Provider API key (`OPENAI_API_KEY` is also supported for OpenAI) |
-
-See [Provider configuration](docs/PHASE_3.md#configuration-and-reproduction) and the [Gemini pilot instructions](docs/EVALUATION.md#bounded-gemini-pilot) for supported options, structured output, and quota controls. Keep credentials out of source control.
-
-## Reproduce the evaluation
-
-From `backend/`, run a standalone synthetic case or generate and evaluate the corpus:
-
-```powershell
-.\.venv\Scripts\python.exe -m referral_verifier.cli syn-001 04 --pipeline v4
-.\.venv\Scripts\python.exe -m referral_verifier.evaluation.runner prepare
-.\.venv\Scripts\python.exe -m referral_verifier.evaluation.runner run --partition heldout --ablations --repeat-first 8 --output .data/evaluation/heldout
-```
-
-The runner pairs approaches on identical inputs, scores findings against separately stored labels, and exports raw predictions, CSV comparisons, aggregate metrics, and the frozen evaluation protocol. Use a fresh output directory for each run.
-
-For the quota-bounded live experiment, follow the [Gemini pilot protocol](docs/EVALUATION.md#bounded-gemini-pilot). Live experiments require a provider key and may consume API quota or credits.
-
-## Tests
-
-From the repository root:
-
-```powershell
-npx playwright install chromium
-npm run test:review
-npm run test:e2e
-npm run lint
-$env:NODE_ENV = "production"
-npm run build
-```
-
-From `backend/`:
+From `backend/`, run:
 
 ```powershell
 .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider
+.\.venv\Scripts\python.exe -B -m referral_verifier.cli syn-001 04 --pipeline v4
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.runner prepare
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.runner run --partition development --ablations --output .data/evaluation/repro-dev
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.runner run --partition heldout --ablations --output .data/evaluation/repro-heldout
 ```
 
-Browser tests use local Next.js and FastAPI servers with a temporary SQLite database. Provider failure tests use mocked responses. See the [reliability results](docs/RESEARCH_REPORT.md#reliability).
+Use fresh output directories. The final release check passed **186 backend tests**. The evaluation runner and scorer keep detailed exports local. The repository retains [aggregate results and reproducibility metadata](docs/benchmark-release.json).
 
-## Public demo deployment
+## Deploy the keyless demo
 
-The public deployment is designed to avoid recurring LLM API costs.
-
-| Service | Configuration |
+| Service | Settings |
 | --- | --- |
-| FastAPI backend (Render) | `REFERRAL_PUBLIC_DEMO=1`, with model credentials unset |
-| Next.js frontend (Vercel) | `REFERRAL_API_URL` set to the deployed FastAPI origin |
+| FastAPI on Render | Use the repository root so `fixtures/` is available. Build with `python -m pip install -e ./backend`. Start with `python -m uvicorn referral_verifier.api:app --host 0.0.0.0 --port $PORT`. Set `REFERRAL_PUBLIC_DEMO=1` and leave provider keys unset. |
+| Next.js on Vercel | Use the repository root and set the server-side `REFERRAL_API_URL` to the deployed FastAPI origin. |
 
-The backend blocks external model calls in public demo mode, even if a provider key is present. Include the bundled synthetic fixtures and `fixtures/replays/live.json` in the deployment.
+Deploy the tracked synthetic fixtures and `fixtures/replays/live.json`. Replay matching includes document content, text, and metadata hashes. Edited drafts use deterministic verification. Deployments with an ephemeral filesystem lose local review state on restart. Use a writable persistent volume and `REFERRAL_REVIEW_DB` if the demo needs to preserve that state. Keep credentials, databases and run scratch directories out of Git.
 
-Recorded results can only be replayed for exact matching source documents and packet inputs, including hashes, text, and metadata. Modified drafts use fresh deterministic verification. If a recorded V1 or V2 result is unavailable, the application offers deterministic modes instead.
+## Scope
 
-The replay catalog can be overridden using the server-side `REFERRAL_DEMO_REPLAY_FILE` variable. A writable persistent volume is required if SQLite review history needs to survive a host restart. Keep API keys, credential scratch files, and local run directories out of the deployment.
+This prototype uses synthetic data only and has no clinical validation, EHR integration, or claim of HIPAA compliance. It checks documentation consistency. Clinical correctness, discharge readiness, and production audit compliance are outside its scope. Rondo?s internal verification architecture is unknown.
 
-## Limitations and next steps
-
-This is an independent synthetic-data prototype, not a clinically validated system. It has no real EHR integration or claim of HIPAA compliance. Documentation consistency does not establish medical correctness or discharge readiness. The local review history is not a production-grade compliance audit system. Rondo's internal verification architecture is unknown.
-
-The next steps are to improve detection of functional omissions and narrative claims, strengthen medication entity alignment and duplicate reporting, conduct a larger paired live evaluation, and test independently authored document layouts. Evaluation with qualified reviewers would also be necessary to establish whether the system reduces actual review time and improves review quality.
-
-For more detail, see the [research report](docs/RESEARCH_REPORT.md), [engineering summary](docs/ENGINEERING_SUMMARY.md), and [failure analysis](docs/FAILURE_ANALYSIS.md).
+[Engineering summary](docs/ENGINEERING_SUMMARY.md) ? [Demo script](docs/DEMO_SCRIPT.md) ? [Failure analysis](docs/FAILURE_ANALYSIS.md)

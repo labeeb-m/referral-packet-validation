@@ -12,6 +12,7 @@ from functools import lru_cache
 from pydantic import Field, TypeAdapter
 
 from .. import normalization as norm
+from ..pipelines.trace import report_diagnostic
 from ..schemas import clinical
 from ..schemas.documents import DocumentTime, DocumentType, FrozenModel, IngestedDocument, NonBlank
 from ..schemas.evidence import ExtractionMethod, FieldEvidence, Observation, ValueState
@@ -278,14 +279,26 @@ def validated_fact(
     if (group in ENTITY_NAMES) != (row.entity is not None):
         raise ValueError("canonical entity fields require an entity key")
     if not row.evidence or any(cite.document != alias for cite in row.evidence):
+        if method is ExtractionMethod.MODEL:
+            for cite in row.evidence:
+                if cite.document != alias:
+                    report_diagnostic(
+                        "citation_rejected", reason="wrong_observation_document_alias",
+                        field_path=row.field, citation=cite.model_dump(mode="json"),
+                    )
         raise ValueError("observation evidence must cite its input document")
     if row.supersedes is not None and row.supersedes.document != alias:
+        if method is ExtractionMethod.MODEL:
+            report_diagnostic(
+                "citation_rejected", reason="wrong_supersession_document_alias",
+                field_path=row.field, citation=row.supersedes.model_dump(mode="json"),
+            )
         raise ValueError("supersession evidence must cite its input document")
     raw = json.loads(row.value_json, parse_float=Decimal) if row.value_json is not None else None
+    raw_value = json.loads(raw_json(raw))
     references = tuple(
-        anchor_citation(
-            document, cite.model_copy(update={"raw_value": json.loads(raw_json(raw))}),
-            field_path=row.field, method=method,
+        anchor_citation(document, cite, field_path=row.field, method=method).model_copy(
+            update={"raw_value": raw_value},
         ) for cite in row.evidence
     )
     supersedes = (
@@ -299,6 +312,12 @@ def validated_fact(
         try:
             value, comparable = _value(row.field, raw, row.unit)
             if not any(_numeric_in_quote(row.field, raw, row.unit, ref.quote) for ref in references):
+                if method is ExtractionMethod.MODEL:
+                    for cite in row.evidence:
+                        report_diagnostic(
+                            "citation_rejected", reason="numeric_value_not_supported",
+                            field_path=row.field, citation=cite.model_dump(mode="json"),
+                        )
                 raise ValueError("numeric value is not supported by its quote")
             normalized = json.loads(raw_json(comparable))
             references = tuple(ref.model_copy(update={"normalized_value": normalized}) for ref in references)

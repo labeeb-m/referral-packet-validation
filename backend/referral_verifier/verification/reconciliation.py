@@ -7,6 +7,7 @@ from datetime import date, datetime
 from pydantic import Field
 
 from ..extraction.facts import Category, DocumentFacts, Fact
+from ..ingestion.json_text import parse_json_value
 from ..schemas.documents import DocumentTime, DocumentType, FrozenModel, IngestedDocument
 from ..schemas.evidence import JsonLocation
 from .alignment import Entity
@@ -15,9 +16,10 @@ from .comparison import Resolution, evidence_for, resolve_unanimous
 
 class SourcePolicy(FrozenModel):
     policy_id: str = "synthetic-snf-source-precedence"
-    revision: int = Field(default=1, ge=1)
+    revision: int = Field(default=2, ge=1)
     medication_authorities: tuple[DocumentType, ...] = (DocumentType.MEDICATION_ORDERS,)
     diagnosis_authorities: tuple[DocumentType, ...] = ()
+    functional_authorities: tuple[DocumentType, ...] = (DocumentType.PT_ASSESSMENT,)
     require_same_encounter: bool = True
     require_finalized: bool = True
 
@@ -99,12 +101,25 @@ class SourceReconciler:
         )
         if not structured_marker and not textual_marker:
             return False
-        if _document_id(candidate) != _document_id(previous) and any(
-            key.casefold() in quote for key in (doc.original_filename, doc.document_id, doc.content_hash)
+        if structured_marker:
+            value = parse_json_value(candidate.supersedes.quote)
+            if not isinstance(value, str):
+                return False
+            quote = value.casefold()
+        time = self._time(previous)
+        if _later(time, self._time(candidate)):
+            return False
+        identifiers = (doc.original_filename, doc.document_id, doc.content_hash)
+        different_document = _document_id(candidate) != _document_id(previous)
+        if candidate.category is Category.FUNCTION and structured_marker:
+            # The structured value must identify a prior document, not merely mention it.
+            return different_document and quote.strip() in {key.casefold() for key in identifiers}
+        if different_document and any(
+            re.search(rf"(?<![\w.-]){re.escape(key.casefold())}(?![\w-]|\.[\w])", quote)
+            for key in identifiers
         ):
             return True
-        time = self._time(previous)
-        if time is None or not _later(self._time(candidate), time):
+        if candidate.category is Category.FUNCTION or time is None or not _later(self._time(candidate), time):
             return False
         day = _calendar(time)
         return any(
@@ -123,7 +138,10 @@ class SourceReconciler:
         authoritative = {
             Category.MEDICATIONS: self.policy.medication_authorities,
             Category.DIAGNOSES: self.policy.diagnosis_authorities,
+            Category.FUNCTION: self.policy.functional_authorities,
         }.get(candidate.category, ())
+        if candidate.category is Category.FUNCTION:
+            return doc.metadata.document_type in authoritative and self._explicit(candidate, previous)
         if candidate.category not in (Category.MEDICATIONS, Category.DIAGNOSES):
             return False
         if self._explicit(candidate, previous):

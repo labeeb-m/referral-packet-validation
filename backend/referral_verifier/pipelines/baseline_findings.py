@@ -5,7 +5,9 @@ from ..schemas.evidence import ExtractionMethod, FieldEvidence
 from ..schemas.verification import FindingStatus, VerificationFinding, VerificationMethod
 from ..verification.evidence import EvidenceCitation, anchor_citation
 from .baseline_contracts import ExtractedObservations, FindingsDraft
+from .baseline_fields import FieldResolver
 from .baseline_input import InputDocument
+from .trace import report_diagnostic
 
 
 def _resolve(
@@ -21,7 +23,13 @@ def _resolve(
             reference = anchor_citation(
                 item.document, citation, field_path=field, method=ExtractionMethod.MODEL
             )
-        except (KeyError, ValueError, ArithmeticError, RecursionError):
+        except KeyError:
+            valid = False
+            report_diagnostic(
+                "citation_rejected", reason="unknown_or_wrong_role_document_alias",
+                field_path=field, citation=citation.model_dump(mode="json"),
+            )
+        except (ValueError, ArithmeticError, RecursionError):
             valid = False
         else:
             references.append(reference)
@@ -32,11 +40,13 @@ def validate_extraction(
     response: ExtractedObservations, documents: tuple[InputDocument, ...]
 ) -> tuple[ExtractedObservations, bool]:
     indexed = {item.alias: item for item in documents}
+    resolver = FieldResolver(tuple(item.document for item in documents))
     accepted = []
     for observation in response.observations:
-        _, valid = _resolve(observation.evidence, indexed, observation.field_path)
+        references, valid = _resolve(observation.evidence, indexed, observation.field_path)
         if valid:
-            accepted.append(observation)
+            field, _ = resolver.resolve(observation.field_path, references)
+            accepted.append(observation.model_copy(update={"field_path": field}))
     citations_valid = len(accepted) == len(response.observations)
     return ExtractedObservations(
         complete=response.complete and citations_valid, observations=tuple(accepted)
@@ -65,6 +75,7 @@ def validate_findings(
 ) -> tuple[tuple[VerificationFinding, ...], tuple[str, ...]]:
     sources = {item.alias: item for item in documents if item.document.role is DocumentRole.SOURCE_RECORD}
     packets = {item.alias: item for item in documents if item.document.role is DocumentRole.REFERRAL_PACKET}
+    resolver = FieldResolver(tuple(item.document for item in documents))
     findings = []
     warnings = []
     for index, draft in enumerate(response.findings, start=1):
@@ -74,7 +85,15 @@ def validate_findings(
             continue
         source, valid_source = _resolve(draft.source_evidence, sources, field)
         packet, valid_packet = _resolve(draft.packet_evidence, packets, field)
-        status, reason, explanation = draft.status, draft.reason_code, draft.explanation
+        field_path = draft.field_path
+        identity_resolved = True
+        if field_path is not None and valid_source and valid_packet:
+            resolved, identity_resolved = resolver.resolve(field_path, (*source, *packet))
+            if field_path != resolved:
+                field_path = resolved
+                source = tuple(ref.model_copy(update={"field_path": resolved}) for ref in source)
+                packet = tuple(ref.model_copy(update={"field_path": resolved}) for ref in packet)
+        status, explanation = draft.status, draft.explanation
         correction = draft.suggested_correction
         if not (valid_source and valid_packet):
             reason = "invalid_evidence_reference"
@@ -85,6 +104,9 @@ def validate_findings(
         elif not complete_coverage and status in (FindingStatus.MISSING, FindingStatus.UNSUPPORTED):
             reason = "insufficient_document_coverage"
             explanation = "Incomplete document coverage prevents establishing this documentation gap."
+        elif not identity_resolved:
+            reason = "unresolved_field_identity"
+            explanation = "The cited records do not establish one unambiguous entity for this field."
         else:
             reason = None
 
@@ -97,7 +119,7 @@ def validate_findings(
         ):
             correction = None
         findings.append(VerificationFinding(
-            finding_id=f"{run_id}:{index}", case_id=case_id, field_path=draft.field_path,
+            finding_id=f"{run_id}:{index}", case_id=case_id, field_path=field_path,
             claim_id=draft.claim_id, status=status, reason_code=reason or draft.reason_code,
             explanation=explanation, source_evidence=source, packet_evidence=packet,
             suggested_correction=correction, method=VerificationMethod.SEMANTIC,

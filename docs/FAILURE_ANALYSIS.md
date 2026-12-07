@@ -1,5 +1,11 @@
 # Failure analysis
 
+## Final release follow-up
+
+The analysis below records the earlier offline benchmark. In the final regression, V4 flagged the repeat Hydralazine entry in eval-017 / 03 and routed the previously unreported qualifier omissions in eval-010 / 04 and / 05 to review as uncertain. Some allergen substitutions and omissions in eval-023 / 04 and / 05 also moved to uncertainty because positive and negative allergy documentation conflicted. This reduced strict V4 F1 from 69.6% to 66.7% on the same selection while raising review-trigger recall from 86.7% to 91.7%. See the [final research report](RESEARCH_REPORT.md) for exact coverage, citation statistics and the live pilot.
+
+## Earlier offline benchmark
+
 ## What the held-out results show
 
 Offline V4 explicitly flagged 32 of 60 gold discrepancies. Another 20 triggered review through uncertainty. Eight discrepancies had no issue-level review trigger. Rules-only explicitly flagged 24 and reached the same overall review-trigger recall of 52/60. Rules-only and offline V4 flagged no gold non-issues as strict discrepancies, but produced 101 and 114 known review false alarms, respectively. These numbers exclude unadjudicated extra assertions from the false-alarm denominator. [Evaluation protocol](EVALUATION.md)

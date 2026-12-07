@@ -1,5 +1,18 @@
 # Evaluation protocol
 
+## Release measurements
+
+The [release snapshot](benchmark-release.json) contains the final offline development and held-out regression runs, the four-packet final Gemini comparison, and historical audit references. The [research report](RESEARCH_REPORT.md) gives denominators, telemetry completeness, semantic routing counts and limitations. The earlier snapshots in this guide remain historical evidence.
+
+Use the local runner with provider access off and a fresh output path to reproduce the final offline settings. From `backend/`, after preparing the dataset:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.runner run --partition development --ablations --output .data/evaluation/repro-dev
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.runner run --partition heldout --ablations --output .data/evaluation/repro-heldout
+```
+
+The final live run used `final-live-01` with a 60-request cap, a 3,000,000-token reservation cap, 6 requests per minute, and 200,000 input tokens per minute. The recorded execution used two allowed retries, a 180-second request timeout and a 900-second packet timeout. The exact paired IDs and input digests, model settings, prompt hashes, and frozen protocol hashes are in the release snapshot. Smoke and cap-interrupted work are included in budget accounting. The per-mode comparison uses only the four paired packets. Private model transcripts, detailed predictions, and checkpoint databases stay in the ignored local output directories.
+
 ## Questions and frozen design
 
 The primary question is whether hybrid verification preserves or improves discrepancy detection while reducing compute, latency, and human review. The runner records a 0.05 absolute strict F1 margin as a descriptive comparison threshold, without a powered non-inferiority design. Secondary questions concern extraction coverage, support for cited evidence, and which architectural components account for observed changes.
@@ -70,13 +83,41 @@ The five held-out packets were selected by fixture characteristics before live m
 | eval-021 / 05 | Long source, identity discrepancy, and unsupported narrative |
 | eval-023 / 04 | Allergen substitution and omission |
 
-The budget covers both phases. The runner makes no automatic retries, reserves estimated input plus the full output cap before each request, and paces provider dispatch against configured RPM and input TPM. Reservations use UTF-8 bytes plus context overhead as a conservative local estimate. The runner reconciles actual usage when returned and halts if it exceeds a reservation. A quota or access error, or a non-retryable HTTP 400 or 422 provider request rejection, stops further live requests. Output reservations exclude unsent attempts. Packet timing includes client-side pacing and cannot be interpreted as unthrottled model latency.
+The budget covers both phases. The runner reserves estimated input plus the full output cap before each request and paces provider dispatch against configured RPM and input TPM. Reservations use UTF-8 bytes plus context overhead as a conservative local estimate. The runner reconciles actual usage when returned and halts if it exceeds a reservation. A quota or access error, or a non-retryable HTTP 400 or 422 provider request rejection, stops further live requests. Output reservations exclude unsent attempts. Packet timing includes client-side pacing and cannot be interpreted as unthrottled model latency.
 
 Outputs include the frozen protocol, `smoke.json`, raw predictions and exact input hashes, packet and claim CSVs, and the aggregate report. Paired metrics use packets where all four mode attempts fit within the budget. Interrupted attempts still appear in the raw export. The report records requests sent separately from attempts blocked before dispatch and whether the provider supplied usage. The pilot uses no configured paid token rates. A fixed five-packet pilot can demonstrate compatibility and expose failure modes. Its sample cannot establish comparative accuracy.
 
 The December 1, 2026 run in `backend/.data/evaluation/gemini-pilot-02` passed the smoke with three Gemini requests. It saved 18 held-out mode attempts, of which 16 covered four complete V1–V4 pairs with 148 labeled claims and five discrepancies. The fifth packet contributed two attempts before the 60-request cap. One HTTP 503 left V2 token usage incomplete. The measured summary and the smoke plus all 18 mode attempts are bundled in portable files. The detailed CSVs and extraction traces remain in the local run directory. [Measured snapshot and protocol](gemini-pilot.json) · [Run archive](gemini-pilot-runs.jsonl)
 
 Set `REFERRAL_PUBLIC_DEMO=1` for keyless deployment. The included `fixtures/replays/live.json` contains the passing V1 smoke. The release check matched the original input and per-document hashes and verified every stored citation against its referenced source or packet. Edited drafts and different packets cannot reuse that run. Keep the broader local output directory and all provider keys out of the deployment.
+
+### Retry and resume a live pilot
+
+The pilot allows one transient retry per model request by default. Set `--max-retries 0` to disable retries or choose up to three. The delay starts at 0.2 seconds and doubles for each additional retry. Each dispatch reserves another request and estimated input plus maximum output tokens and passes through the same RPM and input TPM checks. The pilot stops on provider quota, credential, and invalid-request errors. `--request-timeout SECONDS` sets the per-call deadline after pacing. `--packet-timeout` bounds a paired mode run, including retry delays and quota waits.
+
+Start a new pilot from `backend/` with the Gemini configuration above.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.live --free-project --output .data/evaluation/pilot-reliable --max-requests 60 --max-reserved-tokens 3000000 --max-rpm 6 --max-input-tpm 200000 --max-retries 2 --request-timeout 90 --packet-timeout 420
+```
+
+To start paired evaluation in a new directory with a compatible smoke from another run, pass its `smoke.json`. Keep that file alongside the original `protocol.json`.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.live --free-project --output .data/evaluation/pilot-reused --reuse-smoke .data/evaluation/prior-run/smoke.json --max-requests 60 --max-reserved-tokens 3000000 --max-rpm 6 --max-input-tpm 200000 --max-retries 2 --request-timeout 90 --packet-timeout 420
+```
+
+Reuse checks the exact smoke inputs, dataset hash, provider and model configuration, V1 prompt and response schema fingerprint, completeness profile, and all stored evidence anchors. The protocol records the source artifact and protocol digests and permitted differences such as retry count, timeout, or budget. The reused smoke consumes no requests from the new run's budget.
+
+To resume the first example after interruption, use the same output folder and settings with `--resume`.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m referral_verifier.evaluation.live --free-project --output .data/evaluation/pilot-reliable --resume --max-requests 60 --max-reserved-tokens 3000000 --max-rpm 6 --max-input-tpm 200000 --max-retries 2 --request-timeout 90 --packet-timeout 420
+```
+
+The checkpoint retains completed packet/mode results, smoke-gate decisions, recent dispatch times, and all spent reservations. A mode interrupted in flight can start over, and the original reservation still counts even when usage is unavailable. Failed or partial modes whose execution finished under the configured policy remain part of the experiment. Explicit changes to the request, token, and rate ceilings are recorded per invocation. The provider quota, access, and request rejection stops stay recorded on resume. Earlier runs without a checkpoint can supply a compatible smoke artifact.
+
+The pilot saves model output text before schema or citation validation and records citation rejections in `checkpoint.sqlite3`. On an orderly exit it also exports them to `diagnostics.jsonl`, linked to predictions by diagnostic ID. The records include model output and citation details for synthetic material. They omit API headers, prompts, hidden reasoning, and provider HTTP error bodies. Configured API keys and recognized key formats are redacted before persistence. An abrupt process exit can leave the JSONL export stale. The journal is the resume source.
 
 ## Metric definitions
 

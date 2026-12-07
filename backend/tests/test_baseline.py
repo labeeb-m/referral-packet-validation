@@ -6,7 +6,9 @@ from decimal import Decimal
 import pytest
 
 from referral_verifier.ingestion import DocumentInput, ingest_case, verify_evidence
+from referral_verifier.ingestion.json_text import json_value_span
 from referral_verifier.pipelines.baseline import verify_synthetic_case
+from referral_verifier.pipelines.baseline_input import prompt_fingerprint
 from referral_verifier.providers.contracts import (
     Completion,
     FailureCode,
@@ -290,3 +292,135 @@ def test_pricing_applies_only_to_complete_reported_live_usage():
     mismatch = SimulatedAdapter((*good_steps()[:2], missing_model))
     result = asyncio.run(verify_synthetic_case(case, mismatch, settings))
     assert result.estimated_cost_usd is None and "pricing_model_mismatch" in result.warnings
+
+
+def _structured_case(sources, packet):
+    return ingest_case(
+        "synthetic-field-contract",
+        [DocumentInput(f"source-{i}.json", json.dumps(value).encode()) for i, value in enumerate(sources)],
+        DocumentInput("packet.json", json.dumps(packet).encode()),
+    )
+
+
+def _field_run(case, path, source, packet):
+    def observe(evidence):
+        return _complete({"complete": True, "observations": [
+            {"field_path": path, "statement": "Synthetic observation.", "evidence": [citation]}
+            for citation in evidence
+        ]})
+
+    return run(
+        observe(source), observe(packet),
+        comparison(finding(field_path=path, source_evidence=source, packet_evidence=packet)),
+        selected=case,
+    )
+
+
+@pytest.mark.parametrize(("path", "source_value", "packet_value", "source_pointer", "packet_pointer", "expected"), [
+    (
+        "orders[0].frequency",
+        {"orders": [{"medication": "Acetaminophen", "frequency": "twice daily"}]},
+        {"medications": [{"name": "APAP", "frequency": "daily"}]},
+        "/orders/0", "/medications/0/frequency", "medications[acetaminophen].frequency",
+    ),
+    (
+        "diagnoses[0].context",
+        {"diagnoses": [{"name": "Asthma", "context": "historical"}]},
+        {"diagnoses": [{"name": "Asthma", "context": "active"}]},
+        "/diagnoses/0", "/diagnoses/0/context", "diagnoses[asthma].context",
+    ),
+    (
+        "allergies[0].reaction",
+        {"allergies": [{"allergen": "Penicillin", "reaction": "rash"}]},
+        {"allergies": {"entries": [{"allergen": "penicillin", "reaction": "hives"}]}},
+        "/allergies/0/reaction", "/allergies/entries/0", "allergies.entries[penicillin].reaction",
+    ),
+])
+def test_v1_canonicalizes_observations_findings_and_citation_paths(
+    path, source_value, packet_value, source_pointer, packet_pointer, expected,
+):
+    selected = _structured_case([source_value], packet_value)
+    source_doc, = selected.source_records
+    packet_doc = selected.referral_packet
+    source = [_json_citation("S1", source_doc, source_pointer)]
+    packet = [_json_citation("P1", packet_doc, packet_pointer)]
+    result, provider = _field_run(selected, path, source, packet)
+
+    assert result.status is RunStatus.COMPLETE
+    assert result.prompt_version == "v1-baseline-1.2.0"
+    assert result.prompt_sha256 == prompt_fingerprint()
+    assert result.prompt_sha256 != "868a214d5088ad8b36f570a81f7ec8dca7a791a47b871da27f7a5f663842c995"
+    found, = result.findings
+    assert found.field_path == expected and found.status is FindingStatus.CONTRADICTED
+    assert found.suggested_correction
+    for ref, document in [(found.source_evidence[0], source_doc), (found.packet_evidence[0], packet_doc)]:
+        assert ref.field_path == expected
+        verify_evidence(document, ref)
+    data = json.loads(provider.requests[-1].user)
+    for role in ("source_record", "referral_packet"):
+        assert data["observations"][role][0]["field_path"] == expected
+    assert all("medications[acetaminophen].frequency" in request.system for request in provider.requests)
+
+
+def _json_citation(alias, document, pointer, *, as_page_span=False):
+    text = document.pages[0].text
+    start, end = json_value_span(text, pointer)
+    return citation(alias, text[start:end], start=start, json_pointer=None if as_page_span else pointer)
+
+
+def test_v1_resolves_reordered_entities_using_anchors_and_leaves_indexes_local():
+    acetaminophen = {"name": "Acetaminophen", "frequency": "twice daily"}
+    hydralazine = {"name": "Hydralazine", "frequency": "daily"}
+    selected = _structured_case([{"orders": [acetaminophen, hydralazine]}], {
+        "medications": [hydralazine, acetaminophen | {"frequency": "daily"}],
+    })
+    source = [_json_citation("S1", selected.source_records[0], "/orders/0/frequency")]
+    packet = [_json_citation("P1", selected.referral_packet, "/medications/1/frequency", as_page_span=True)]
+    result, _ = _field_run(selected, "orders[0].frequency", source, packet)
+    assert result.findings[0].field_path == "medications[acetaminophen].frequency"
+
+    wrong_packet = [_json_citation("P1", selected.referral_packet, "/medications/0/frequency")]
+    result, _ = _field_run(selected, "orders[0].frequency", source, wrong_packet)
+    _assert_unresolved(result, "orders[0].frequency")
+
+
+def _assert_unresolved(result, original_path):
+    found, = result.findings
+    assert result.status is RunStatus.PARTIAL
+    assert found.field_path == original_path and found.status is FindingStatus.UNCERTAIN
+    assert found.reason_code == "unresolved_field_identity" and found.suggested_correction is None
+    assert found.source_evidence and found.packet_evidence
+
+
+@pytest.mark.parametrize("source_pointer", ["/orders/0/frequency", "/orders"])
+def test_v1_does_not_collapse_same_named_products_or_collection_level_quotes(source_pointer):
+    tablet = {"name": "Acetaminophen", "formulation": "tablet", "strength": {"amount": 500, "unit": "mg"},
+              "frequency": "twice daily"}
+    capsule = tablet | {"formulation": "capsule", "strength": {"amount": 325, "unit": "mg"}}
+    selected = _structured_case([{"orders": [tablet, capsule]}], {
+        "medications": [tablet | {"frequency": "daily"}],
+    })
+    source = [_json_citation("S1", selected.source_records[0], source_pointer)]
+    packet = [_json_citation("P1", selected.referral_packet, "/medications/0/frequency")]
+    result, provider = _field_run(selected, "orders[0].frequency", source, packet)
+    _assert_unresolved(result, "orders[0].frequency")
+    assert json.loads(provider.requests[-1].user)["observations"]["source_record"][0]["field_path"] == "orders[0].frequency"
+
+
+def test_v1_does_not_take_an_entity_name_from_a_nonlocal_quote():
+    selected = case_for("Acetaminophen: daily.", packet_text="Hydralazine: daily.")
+    source = [citation("S1", "daily.")]
+    packet = [citation("P1", "daily.")]
+    result, _ = _field_run(selected, "orders[0].frequency", source, packet)
+    _assert_unresolved(result, "orders[0].frequency")
+
+
+def test_v1_keeps_cross_document_products_with_distinct_strengths_unresolved():
+    tablet = {"name": "Acetaminophen", "formulation": "tablet", "strength": {"amount": 500, "unit": "mg"},
+              "frequency": "twice daily"}
+    other_strength = tablet | {"strength": {"amount": 325, "unit": "mg"}, "frequency": "daily"}
+    selected = _structured_case([{"orders": [tablet]}], {"medications": [other_strength]})
+    source = [_json_citation("S1", selected.source_records[0], "/orders/0/frequency")]
+    packet = [_json_citation("P1", selected.referral_packet, "/medications/0/frequency")]
+    result, _ = _field_run(selected, "orders[0].frequency", source, packet)
+    _assert_unresolved(result, "orders[0].frequency")
