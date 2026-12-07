@@ -23,13 +23,17 @@ def _reject_constant(_: str) -> None:
     raise ValueError("non-finite JSON constant")
 
 
-def parse_json(text: str) -> dict | list:
-    value = json.loads(
+def parse_json_value(text: str):
+    return json.loads(
         text,
         object_pairs_hook=_unique_keys,
         parse_constant=_reject_constant,
         parse_float=Decimal,
     )
+
+
+def parse_json(text: str) -> dict | list:
+    value = parse_json_value(text)
     if not isinstance(value, (dict, list)):
         raise ValueError("structured JSON must contain an object or array")
     return value

@@ -5,6 +5,7 @@ import re
 import httpx
 from pydantic import ValidationError
 
+from ..pipelines.trace import report_diagnostic
 from .contracts import Completion, CompletionRequest, FailureCode, ModelConfig, OutputMode, ProviderError, TokenUsage
 from .errors import error_for
 
@@ -91,6 +92,15 @@ class GeminiProvider:
             choice, = body["candidates"]
             finish = choice.get("finishReason")
             if finish == "MAX_TOKENS":
+                content = choice.get("content")
+                if isinstance(content, dict) and isinstance(parts := content.get("parts"), list):
+                    text = "".join(
+                        part["text"] for part in parts if isinstance(part, dict)
+                        and not part.get("thought") and isinstance(part.get("text"), str)
+                    )
+                    if text:
+                        report_diagnostic("raw_model_response", purpose=request.purpose, schema=request.schema_name,
+                                          text=text, model=model, finish_reason=finish)
                 raise ProviderError(FailureCode.OUTPUT_LIMIT, usage=usage, reported_model=model)
             if finish in _BLOCKED:
                 raise ProviderError(FailureCode.REFUSAL, usage=usage, reported_model=model)

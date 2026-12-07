@@ -174,7 +174,7 @@ async def _run(
         provider=provider.name if provider else "none", mocked=mocked, config=config, status=status,
         profile_id=profile.profile_id, profile_revision=profile.revision,
         profile_sha256=sha256(profile.model_dump_json().encode("utf-8")).hexdigest(),
-        prompt_version="hybrid-semantic-1" if source_policy else "hybrid-extraction-1",
+        prompt_version="hybrid-semantic-2" if source_policy else "hybrid-extraction-2",
         prompt_sha256=prompt_hash,
         precedence_policy_sha256=(
             sha256(source_policy.model_dump_json().encode()).hexdigest() if source_policy else None

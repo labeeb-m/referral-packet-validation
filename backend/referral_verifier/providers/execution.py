@@ -8,6 +8,7 @@ from typing import TypeVar
 
 from pydantic import ValidationError
 
+from ..pipelines.trace import report_diagnostic
 from ..schemas.documents import FrozenModel
 from ..schemas.run import ModelAttempt
 from .contracts import (
@@ -74,14 +75,20 @@ class ModelExecution:
             raise ProviderError(FailureCode.CONTEXT)
         attempt_limit = self.config.max_attempts_per_run - reserve_attempts
         error = ProviderError(FailureCode.ATTEMPT_LIMIT)
+        allows_retry = getattr(self.provider, "allows_retry", lambda failure: failure.retryable)
+        timeout = None if getattr(self.provider, "manages_timeout", False) else self.config.timeout_seconds
         for retry in range(self.config.max_retries + 1):
             if len(self.attempts) >= attempt_limit:
                 break
             started = perf_counter()
             response = None
             try:
-                async with asyncio.timeout(self.config.timeout_seconds):
+                async with asyncio.timeout(timeout):
                     response = await self.provider.complete(request, self.config)
+                report_diagnostic(
+                    "raw_model_response", purpose=request.purpose, schema=request.schema_name,
+                    attempt=len(self.attempts) + 1, text=response.text, model=response.reported_model,
+                )
                 try:
                     result = output_type.model_validate_json(response.text)
                 except ValidationError as validation:
@@ -114,8 +121,11 @@ class ModelExecution:
                 provider_error_code=error.provider_error_code,
                 action=error.action,
             ))
-            if not error.retryable:
+            report_diagnostic(
+                "provider_attempt_failed", purpose=request.purpose, attempt=len(self.attempts),
+                outcome=error.code.value, http_status=error.http_status, provider_error_code=error.provider_error_code,
+            )
+            if retry >= self.config.max_retries or len(self.attempts) >= attempt_limit or not allows_retry(error):
                 break
-            if retry < self.config.max_retries and len(self.attempts) < attempt_limit:
-                await asyncio.sleep(0.2 * (2 ** retry))
+            await asyncio.sleep(0.2 * (2 ** retry))
         raise error from None

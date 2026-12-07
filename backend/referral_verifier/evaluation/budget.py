@@ -3,7 +3,7 @@
 import asyncio
 from collections import deque
 from dataclasses import asdict, dataclass
-from time import monotonic
+from time import time
 
 from ..providers.contracts import Completion, CompletionRequest, FailureCode, ModelConfig, ModelProvider, ProviderError
 from ..providers.execution import estimate_input
@@ -18,7 +18,12 @@ class Limits:
 
 
 class BudgetedProvider:
-    def __init__(self, provider: ModelProvider, limits: Limits) -> None:
+    manages_timeout = True
+
+    def __init__(
+        self, provider: ModelProvider, limits: Limits, *, saved: dict | None = None,
+        expected_model: str | None = None, persist=None,
+    ) -> None:
         self.provider = provider
         self.name = provider.name
         self.is_mock = provider.is_mock
@@ -32,7 +37,39 @@ class BudgetedProvider:
         self.stopped: str | None = None
         self._starts: deque[tuple[float, int]] = deque()
         self._lock = asyncio.Lock()
-        self._next_request = 0.0
+        self._persist = persist
+        self._expected_model = expected_model
+        if saved:
+            self.requests = saved["requests_sent"]
+            self.reserved_tokens = saved["tokens_reserved"]
+            self.reported_input = saved["reported_input_tokens"]
+            self.reported_output = saved["reported_output_tokens"]
+            self.usage_responses = saved["requests_with_usage"]
+            self.reported_model = saved["reported_model"]
+            self.stopped = saved["stopped"]
+            limit_changed = {
+                "request_limit": limits.requests > saved["limits"]["requests"],
+                "token_limit": limits.reserved_tokens > saved["limits"]["reserved_tokens"],
+                "input_tpm_limit": limits.input_tokens_per_minute > saved["limits"]["input_tokens_per_minute"],
+            }
+            if limit_changed.get(self.stopped):
+                self.stopped = None
+            self._starts.extend(tuple(item) for item in saved["recent_starts"])
+
+    def _save(self) -> None:
+        if self._persist is not None:
+            self._persist({**self.report(), "stopped": self.stopped, "recent_starts": list(self._starts)})
+
+    def allows_retry(self, error: ProviderError) -> bool:
+        eligible = (
+            error.retryable and error.http_status not in (501, 505)
+            and error.code in (FailureCode.API_ERROR, FailureCode.NETWORK, FailureCode.TIMEOUT)
+        )
+        if eligible and self.stop_reason:
+            self.stopped = self.stop_reason
+            self._save()
+            return False
+        return eligible
 
     @property
     def stop_reason(self) -> str | None:
@@ -55,12 +92,17 @@ class BudgetedProvider:
             if not self.stopped and incoming > self.limits.input_tokens_per_minute:
                 self.stopped = "input_tpm_limit"
             if self.stopped:
+                self._save()
                 raise ProviderError(FailureCode.EVALUATION_BUDGET)
             await self._pace(incoming)
             self.requests += 1
             self.reserved_tokens += reserve
+            self._save()
             try:
-                completed = await self.provider.complete(request, config)
+                async with asyncio.timeout(config.timeout_seconds):
+                    completed = await self.provider.complete(request, config)
+            except TimeoutError:
+                raise ProviderError(FailureCode.TIMEOUT, retryable=True) from None
             except ProviderError as error:
                 self._observe(error.usage, error.reported_model, incoming, config.max_output_tokens)
                 if error.http_status == 429 or error.code is FailureCode.RATE_LIMIT:
@@ -69,27 +111,31 @@ class BudgetedProvider:
                     self.stopped = "provider_access"
                 elif error.http_status in (400, 422) and error.code is FailureCode.API_ERROR:
                     self.stopped = "provider_request_rejected"
+                self._save()
                 raise
             self._observe(completed.usage, completed.reported_model, incoming, config.max_output_tokens)
+            self._save()
             return completed
 
     async def _pace(self, incoming: int) -> None:
         while True:
-            now = monotonic()
+            now = time()
             while self._starts and now - self._starts[0][0] >= 60:
                 self._starts.popleft()
-            delay = self._next_request - now
+            delay = self._starts[-1][0] + 60 / self.limits.requests_per_minute - now if self._starts else 0
+            if len(self._starts) >= self.limits.requests_per_minute:
+                delay = max(delay, self._starts[-self.limits.requests_per_minute][0] + 60 - now)
             if self._starts and sum(tokens for _, tokens in self._starts) + incoming > self.limits.input_tokens_per_minute:
                 delay = max(delay, self._starts[0][0] + 60 - now)
             if delay <= 0:
                 self._starts.append((now, incoming))
-                self._next_request = now + 60 / self.limits.requests_per_minute
                 return
             await asyncio.sleep(delay)
 
     def _observe(self, usage, model, reserved_input: int, reserved_output: int) -> None:
         if model:
-            if self.reported_model and self.reported_model != model:
+            expected = self.reported_model or self._expected_model
+            if expected and expected != model:
                 self.stopped = "provider_model_changed"
             self.reported_model = model
         if usage is not None:

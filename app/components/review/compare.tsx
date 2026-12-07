@@ -71,7 +71,7 @@ export function ComparePanel({ entries, version, busy, available, onRun }: {
       <section className="benchmark-note" aria-labelledby="heldout-title">
         <h3 id="heldout-title">Held-out synthetic benchmark</h3>
         <p>{benchmark.selected.patients} patients, {benchmark.selected.packets} packets, {benchmark.selected.claims.toLocaleString()} labeled claims.
-          V3 and V4 used offline components.</p>
+          This is an archived offline benchmark.</p>
         <div className="table-wrap"><table className="data-table" aria-labelledby="heldout-title">
           <thead><tr><th>Mode</th><th>Discrepancy F1</th><th>Strict recall</th><th>Review-trigger recall</th><th>Median runtime</th></tr></thead>
           <tbody>{benchmark.modes.map(({ mode, metrics }) => <tr key={mode}>
@@ -87,7 +87,7 @@ export function ComparePanel({ entries, version, busy, available, onRun }: {
       </section>
       <section className="benchmark-note" aria-labelledby="live-pilot-title">
         <h3 id="live-pilot-title">Live Gemini pilot</h3>
-        <p>Recorded with {pilot.model}. All four modes were evaluated on {pilot.selection.packets} of {pilot.plannedPackets} planned packets,
+        <p>Archived pilot recorded with {pilot.model}. All four modes were evaluated on {pilot.selection.packets} of {pilot.plannedPackets} planned packets,
           covering {pilot.selection.claims} labeled claims and {pilot.goldDiscrepancies} discrepancies. Timings include quota pacing.</p>
         <div className="table-wrap"><table className="data-table" aria-labelledby="live-pilot-title">
           <thead><tr><th>Mode</th><th>Strict detections</th><th>Discrepancy F1</th><th>Review-trigger recall</th><th>Requests</th><th>Median runtime</th></tr></thead>

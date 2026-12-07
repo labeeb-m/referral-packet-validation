@@ -1,0 +1,2315 @@
+{
+ "schema_version": 1,
+ "notes": [
+  "Only aggregate scores, synthetic selection identifiers, input digests and reproducibility metadata. Raw responses and document text remain local.",
+  "Live comparisons use only packets paired across V1-V4. Budget totals include smoke and excluded attempts. Usage excludes requests with missing provider telemetry.",
+  "Offline heldout was previously inspected and is a regression set. The archived pilots are separate experiments."
+ ],
+ "current": {
+  "sprint-dev-verified": {
+   "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-06T00:12:09.554610+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "bc092b2dc4bf9a824472d348b1dbdba4c518cdf64cf616700ea7d21e3df4c599",
+    "evaluation_sha256": "216fdc63770375cb7df26ac5ece03845982bcb9b3d122f8744f7c747fdbca6a7",
+    "partition": "development",
+    "architectures": [
+     "v1",
+     "v2",
+     "v3",
+     "v4",
+     "rules",
+     "v4-no-normalization",
+     "v4-no-rules",
+     "v4-no-temporal",
+     "v4-no-semantic"
+    ],
+    "provider_enabled": false,
+    "provider": null,
+    "model": null,
+    "pricing_source": null,
+    "source_policy": {
+     "policy_id": "synthetic-snf-source-precedence",
+     "revision": 2,
+     "medication_authorities": [
+      "medication_orders"
+     ],
+     "diagnosis_authorities": [],
+     "functional_authorities": [
+      "pt_assessment"
+     ],
+     "require_same_encounter": true,
+     "require_finalized": true
+    },
+    "packet_timeout_seconds": 120,
+    "repeat_first": null,
+    "environment": {
+     "python": "3.13.1",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "pydantic": "2.11.10",
+     "pymupdf": "1.28.2",
+     "httpx": "0.28.1"
+    },
+    "finished_at_utc": "2026-12-06T00:12:48.795940+00:00",
+    "completeness_profile": {
+     "profile_id": "prototype-snf",
+     "revision": 1
+    },
+    "planned_selection_sha256": "da0f2a611956e983b257187e36ba01905b2067ccd1b27c022e548aabeaba0f49"
+   },
+   "selected": {
+    "patients": 8,
+    "source_documents": 42,
+    "packets": 40,
+    "claims": 1481
+   },
+   "modes": {
+    "v1": {
+     "available": false,
+     "prompts": []
+    },
+    "v2": {
+     "available": false,
+     "prompts": []
+    },
+    "v3": {
+     "verification": {
+      "claims": 1481,
+      "tp": 14,
+      "fp": 0,
+      "fn": 12,
+      "precision": 1.0,
+      "strict_recall": 0.5384615384615384,
+      "f1": 0.7,
+      "status_accuracy": 0.9810938555030385,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.025658338960162053,
+      "verification_coverage": 1.0,
+      "false_alarms": 16
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3232,
+      "fp": 2,
+      "fn": 20,
+      "f1": 0.9966080789392537,
+      "field_extraction_coverage": 0.993849938499385,
+      "normalized_value_accuracy_on_extracted": 0.994430693069307,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 79.89010000164853,
+      "p95_ms": 310.17853500379715,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 152,
+      "review_with_valid_evidence": 152,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 52,
+      "review_judged": 52,
+      "judged_review_gold_support_rate": 1.0,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-2",
+       "sha256": "eec8a8af453f4580be4741af9bfbec9eb22130d80a06f5de96ea74f2ea1c6441"
+      }
+     ]
+    },
+    "v4": {
+     "verification": {
+      "claims": 1481,
+      "tp": 18,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1.0,
+      "strict_recall": 0.6923076923076923,
+      "f1": 0.8181818181818182,
+      "status_accuracy": 0.9777177582714383,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.02903443619176232,
+      "verification_coverage": 1.0,
+      "false_alarms": 25
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3232,
+      "fp": 2,
+      "fn": 20,
+      "f1": 0.9966080789392537,
+      "field_extraction_coverage": 0.993849938499385,
+      "normalized_value_accuracy_on_extracted": 0.994430693069307,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 81.22970000113128,
+      "p95_ms": 346.57387499755714,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 161,
+      "review_with_valid_evidence": 161,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 46,
+      "review_judged": 61,
+      "judged_review_gold_support_rate": 0.7540983606557377,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "13cdaed6b8dfe67440de59cf9fd5763317f608f2043cca50c01f5976e8d793d2"
+      }
+     ]
+    },
+    "rules": {
+     "verification": {
+      "claims": 1481,
+      "tp": 14,
+      "fp": 0,
+      "fn": 12,
+      "precision": 1.0,
+      "strict_recall": 0.5384615384615384,
+      "f1": 0.7,
+      "status_accuracy": 0.9810938555030385,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.025658338960162053,
+      "verification_coverage": 1.0,
+      "false_alarms": 16
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3232,
+      "fp": 2,
+      "fn": 20,
+      "f1": 0.9966080789392537,
+      "field_extraction_coverage": 0.993849938499385,
+      "normalized_value_accuracy_on_extracted": 0.994430693069307,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 81.91660000375123,
+      "p95_ms": 345.2517950005131,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 152,
+      "review_with_valid_evidence": 152,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 52,
+      "review_judged": 52,
+      "judged_review_gold_support_rate": 1.0,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-2",
+       "sha256": "eec8a8af453f4580be4741af9bfbec9eb22130d80a06f5de96ea74f2ea1c6441"
+      }
+     ]
+    },
+    "v4-no-normalization": {
+     "verification": {
+      "claims": 1481,
+      "tp": 18,
+      "fp": 24,
+      "fn": 8,
+      "precision": 0.42857142857142855,
+      "strict_recall": 0.6923076923076923,
+      "f1": 0.5294117647058824,
+      "status_accuracy": 0.9561107359891965,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.029709655638082377,
+      "verification_coverage": 0.9959486833220796,
+      "false_alarms": 51
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3232,
+      "fp": 2,
+      "fn": 20,
+      "f1": 0.9966080789392537,
+      "field_extraction_coverage": 0.993849938499385,
+      "normalized_value_accuracy_on_extracted": 0.994430693069307,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 82.20285000061267,
+      "p95_ms": 351.80780500340916,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 187,
+      "review_with_valid_evidence": 187,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 72,
+      "review_judged": 87,
+      "judged_review_gold_support_rate": 0.8275862068965517,
+      "unsupported_corrections": 22
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "13cdaed6b8dfe67440de59cf9fd5763317f608f2043cca50c01f5976e8d793d2"
+      }
+     ]
+    },
+    "v4-no-rules": {
+     "available": false,
+     "prompts": []
+    },
+    "v4-no-temporal": {
+     "verification": {
+      "claims": 1481,
+      "tp": 14,
+      "fp": 0,
+      "fn": 12,
+      "precision": 1.0,
+      "strict_recall": 0.5384615384615384,
+      "f1": 0.7,
+      "status_accuracy": 0.9810938555030385,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.025658338960162053,
+      "verification_coverage": 1.0,
+      "false_alarms": 16
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3232,
+      "fp": 2,
+      "fn": 20,
+      "f1": 0.9966080789392537,
+      "field_extraction_coverage": 0.993849938499385,
+      "normalized_value_accuracy_on_extracted": 0.994430693069307,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 75.8237000045483,
+      "p95_ms": 315.9154899978603,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 152,
+      "review_with_valid_evidence": 152,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 52,
+      "review_judged": 52,
+      "judged_review_gold_support_rate": 1.0,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "13cdaed6b8dfe67440de59cf9fd5763317f608f2043cca50c01f5976e8d793d2"
+      }
+     ]
+    },
+    "v4-no-semantic": {
+     "verification": {
+      "claims": 1481,
+      "tp": 18,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1.0,
+      "strict_recall": 0.6923076923076923,
+      "f1": 0.8181818181818182,
+      "status_accuracy": 0.9777177582714383,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.02903443619176232,
+      "verification_coverage": 1.0,
+      "false_alarms": 25
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3232,
+      "fp": 2,
+      "fn": 20,
+      "f1": 0.9966080789392537,
+      "field_extraction_coverage": 0.993849938499385,
+      "normalized_value_accuracy_on_extracted": 0.994430693069307,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 78.74554999943939,
+      "p95_ms": 310.3442499985249,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 161,
+      "review_with_valid_evidence": 161,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 46,
+      "review_judged": 61,
+      "judged_review_gold_support_rate": 0.7540983606557377,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "13cdaed6b8dfe67440de59cf9fd5763317f608f2043cca50c01f5976e8d793d2"
+      }
+     ]
+    }
+   },
+   "evidence_probe": {
+    "false_acceptances_with_validation": 0,
+    "false_acceptances_without_validation": 4
+   }
+  },
+  "sprint-heldout-verified": {
+   "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-06T00:12:52.279664+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "bc092b2dc4bf9a824472d348b1dbdba4c518cdf64cf616700ea7d21e3df4c599",
+    "evaluation_sha256": "216fdc63770375cb7df26ac5ece03845982bcb9b3d122f8744f7c747fdbca6a7",
+    "partition": "heldout",
+    "architectures": [
+     "v1",
+     "v2",
+     "v3",
+     "v4",
+     "rules",
+     "v4-no-normalization",
+     "v4-no-rules",
+     "v4-no-temporal",
+     "v4-no-semantic"
+    ],
+    "provider_enabled": false,
+    "provider": null,
+    "model": null,
+    "pricing_source": null,
+    "source_policy": {
+     "policy_id": "synthetic-snf-source-precedence",
+     "revision": 2,
+     "medication_authorities": [
+      "medication_orders"
+     ],
+     "diagnosis_authorities": [],
+     "functional_authorities": [
+      "pt_assessment"
+     ],
+     "require_same_encounter": true,
+     "require_finalized": true
+    },
+    "packet_timeout_seconds": 120,
+    "repeat_first": null,
+    "environment": {
+     "python": "3.13.1",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "pydantic": "2.11.10",
+     "pymupdf": "1.28.2",
+     "httpx": "0.28.1"
+    },
+    "finished_at_utc": "2026-12-06T00:14:14.203260+00:00",
+    "completeness_profile": {
+     "profile_id": "prototype-snf",
+     "revision": 1
+    },
+    "planned_selection_sha256": "b56646959bdbd85be49b5a5ebd4da03cc5e54acf8958366a0da21198ed322f1d"
+   },
+   "selected": {
+    "patients": 16,
+    "source_documents": 85,
+    "packets": 80,
+    "claims": 2946
+   },
+   "modes": {
+    "v1": {
+     "available": false,
+     "prompts": []
+    },
+    "v2": {
+     "available": false,
+     "prompts": []
+    },
+    "v3": {
+     "verification": {
+      "claims": 2946,
+      "tp": 22,
+      "fp": 0,
+      "fn": 38,
+      "precision": 1.0,
+      "strict_recall": 0.36666666666666664,
+      "f1": 0.5365853658536586,
+      "status_accuracy": 0.9684317718940937,
+      "review_trigger_recall": 0.9166666666666666,
+      "uncertainty_rate": 0.03326544467073999,
+      "verification_coverage": 0.994908350305499,
+      "false_alarms": 47
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6510,
+      "fp": 2,
+      "fn": 40,
+      "f1": 0.9967845659163987,
+      "field_extraction_coverage": 0.9938931297709923,
+      "normalized_value_accuracy_on_extracted": 0.9941628264208909,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 80.31060000212165,
+      "p95_ms": 377.91443500464084,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 324,
+      "review_with_valid_evidence": 320,
+      "review_valid_evidence_rate": 0.9876543209876543,
+      "review_with_gold_support": 119,
+      "review_judged": 120,
+      "judged_review_gold_support_rate": 0.9916666666666667,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-2",
+       "sha256": "980d82916375cd41a14aa10c806b8ab5f98e9c722e22ac64e2c61cd824164c03"
+      }
+     ]
+    },
+    "v4": {
+     "verification": {
+      "claims": 2946,
+      "tp": 30,
+      "fp": 0,
+      "fn": 30,
+      "precision": 1.0,
+      "strict_recall": 0.5,
+      "f1": 0.6666666666666666,
+      "status_accuracy": 0.96673455532926,
+      "review_trigger_recall": 0.9166666666666666,
+      "uncertainty_rate": 0.03496266123557366,
+      "verification_coverage": 0.994908350305499,
+      "false_alarms": 60
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6510,
+      "fp": 2,
+      "fn": 40,
+      "f1": 0.9967845659163987,
+      "field_extraction_coverage": 0.9938931297709923,
+      "normalized_value_accuracy_on_extracted": 0.9941628264208909,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 80.22965000054683,
+      "p95_ms": 391.0227650016168,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 337,
+      "review_with_valid_evidence": 333,
+      "review_valid_evidence_rate": 0.9881305637982196,
+      "review_with_gold_support": 102,
+      "review_judged": 133,
+      "judged_review_gold_support_rate": 0.7669172932330827,
+      "unsupported_corrections": 2
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "6b8830258382eb4285d4d4a60930dcc16ce237f25211ec81dde48b8e95542735"
+      }
+     ]
+    },
+    "rules": {
+     "verification": {
+      "claims": 2946,
+      "tp": 22,
+      "fp": 0,
+      "fn": 38,
+      "precision": 1.0,
+      "strict_recall": 0.36666666666666664,
+      "f1": 0.5365853658536586,
+      "status_accuracy": 0.9684317718940937,
+      "review_trigger_recall": 0.9166666666666666,
+      "uncertainty_rate": 0.03326544467073999,
+      "verification_coverage": 0.994908350305499,
+      "false_alarms": 47
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6510,
+      "fp": 2,
+      "fn": 40,
+      "f1": 0.9967845659163987,
+      "field_extraction_coverage": 0.9938931297709923,
+      "normalized_value_accuracy_on_extracted": 0.9941628264208909,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 78.87694999953965,
+      "p95_ms": 341.9360950047121,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 324,
+      "review_with_valid_evidence": 320,
+      "review_valid_evidence_rate": 0.9876543209876543,
+      "review_with_gold_support": 119,
+      "review_judged": 120,
+      "judged_review_gold_support_rate": 0.9916666666666667,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-2",
+       "sha256": "980d82916375cd41a14aa10c806b8ab5f98e9c722e22ac64e2c61cd824164c03"
+      }
+     ]
+    },
+    "v4-no-normalization": {
+     "verification": {
+      "claims": 2946,
+      "tp": 31,
+      "fp": 46,
+      "fn": 29,
+      "precision": 0.4025974025974026,
+      "strict_recall": 0.5166666666666667,
+      "f1": 0.45255474452554745,
+      "status_accuracy": 0.9467073998642227,
+      "review_trigger_recall": 0.9166666666666666,
+      "uncertainty_rate": 0.034623217922606926,
+      "verification_coverage": 0.9908350305498982,
+      "false_alarms": 108
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6510,
+      "fp": 2,
+      "fn": 40,
+      "f1": 0.9967845659163987,
+      "field_extraction_coverage": 0.9938931297709923,
+      "normalized_value_accuracy_on_extracted": 0.9941628264208909,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 87.30785000079777,
+      "p95_ms": 349.01084000193805,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 385,
+      "review_with_valid_evidence": 381,
+      "review_valid_evidence_rate": 0.9896103896103896,
+      "review_with_gold_support": 148,
+      "review_judged": 181,
+      "judged_review_gold_support_rate": 0.8176795580110497,
+      "unsupported_corrections": 46
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "6b8830258382eb4285d4d4a60930dcc16ce237f25211ec81dde48b8e95542735"
+      }
+     ]
+    },
+    "v4-no-rules": {
+     "available": false,
+     "prompts": []
+    },
+    "v4-no-temporal": {
+     "verification": {
+      "claims": 2946,
+      "tp": 22,
+      "fp": 0,
+      "fn": 38,
+      "precision": 1.0,
+      "strict_recall": 0.36666666666666664,
+      "f1": 0.5365853658536586,
+      "status_accuracy": 0.9684317718940937,
+      "review_trigger_recall": 0.9166666666666666,
+      "uncertainty_rate": 0.03326544467073999,
+      "verification_coverage": 0.994908350305499,
+      "false_alarms": 47
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6510,
+      "fp": 2,
+      "fn": 40,
+      "f1": 0.9967845659163987,
+      "field_extraction_coverage": 0.9938931297709923,
+      "normalized_value_accuracy_on_extracted": 0.9941628264208909,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 81.04884999920614,
+      "p95_ms": 347.4568600016937,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 324,
+      "review_with_valid_evidence": 320,
+      "review_valid_evidence_rate": 0.9876543209876543,
+      "review_with_gold_support": 119,
+      "review_judged": 120,
+      "judged_review_gold_support_rate": 0.9916666666666667,
+      "unsupported_corrections": 2
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "6b8830258382eb4285d4d4a60930dcc16ce237f25211ec81dde48b8e95542735"
+      }
+     ]
+    },
+    "v4-no-semantic": {
+     "verification": {
+      "claims": 2946,
+      "tp": 30,
+      "fp": 0,
+      "fn": 30,
+      "precision": 1.0,
+      "strict_recall": 0.5,
+      "f1": 0.6666666666666666,
+      "status_accuracy": 0.96673455532926,
+      "review_trigger_recall": 0.9166666666666666,
+      "uncertainty_rate": 0.03496266123557366,
+      "verification_coverage": 0.994908350305499,
+      "false_alarms": 60
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6510,
+      "fp": 2,
+      "fn": 40,
+      "f1": 0.9967845659163987,
+      "field_extraction_coverage": 0.9938931297709923,
+      "normalized_value_accuracy_on_extracted": 0.9941628264208909,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 83.04929999940214,
+      "p95_ms": 332.03968000052555,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 337,
+      "review_with_valid_evidence": 333,
+      "review_valid_evidence_rate": 0.9881305637982196,
+      "review_with_gold_support": 102,
+      "review_judged": 133,
+      "judged_review_gold_support_rate": 0.7669172932330827,
+      "unsupported_corrections": 2
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "6b8830258382eb4285d4d4a60930dcc16ce237f25211ec81dde48b8e95542735"
+      }
+     ]
+    }
+   },
+   "evidence_probe": {
+    "false_acceptances_with_validation": 0,
+    "false_acceptances_without_validation": 4
+   }
+  },
+  "final-live-01": {
+   "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-06T00:25:43.724032+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "bc092b2dc4bf9a824472d348b1dbdba4c518cdf64cf616700ea7d21e3df4c599",
+    "evaluation_sha256": "216fdc63770375cb7df26ac5ece03845982bcb9b3d122f8744f7c747fdbca6a7",
+    "partition": "heldout",
+    "architectures": [
+     "v1",
+     "v2",
+     "v3",
+     "v4"
+    ],
+    "provider_enabled": true,
+    "provider": "gemini",
+    "model": {
+     "model": "gemini-3.5-flash-lite",
+     "model_version": null,
+     "context_tokens": 1048576,
+     "max_output_tokens": 8192,
+     "tokenizer": "utf8_bytes",
+     "context_reserve_tokens": 256,
+     "output_mode": "strict_schema",
+     "timeout_seconds": 180.0,
+     "max_retries": 2,
+     "max_attempts_per_run": 36,
+     "pricing": null
+    },
+    "pricing_source": null,
+    "source_policy": {
+     "policy_id": "synthetic-snf-source-precedence",
+     "revision": 2,
+     "medication_authorities": [
+      "medication_orders"
+     ],
+     "diagnosis_authorities": [],
+     "functional_authorities": [
+      "pt_assessment"
+     ],
+     "require_same_encounter": true,
+     "require_finalized": true
+    },
+    "packet_timeout_seconds": 900,
+    "repeat_first": null,
+    "environment": {
+     "python": "3.13.1",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "pydantic": "2.11.10",
+     "pymupdf": "1.28.2",
+     "httpx": "0.28.1"
+    },
+    "smoke_selection": [
+     "syn-001",
+     "02"
+    ],
+    "free_project_declared": true,
+    "pilot_limits": {
+     "requests": 60,
+     "reserved_tokens": 3000000,
+     "requests_per_minute": 6,
+     "input_tokens_per_minute": 200000
+    },
+    "finished_at_utc": "2026-12-06T00:38:23.346311+00:00",
+    "completeness_profile": {
+     "profile_id": "prototype-snf",
+     "revision": 1
+    },
+    "planned_selection_sha256": "c545523174e1a022a3d88e59a706f75f1b67fbfb15aa316703a62348e560bd97"
+   },
+   "selected": {
+    "patients": 4,
+    "source_documents": 21,
+    "packets": 4,
+    "claims": 148
+   },
+   "modes": {
+    "v1": {
+     "verification": {
+      "claims": 148,
+      "tp": 1,
+      "fp": 2,
+      "fn": 4,
+      "precision": 0.3333333333333333,
+      "strict_recall": 0.2,
+      "f1": 0.25,
+      "status_accuracy": 0.1554054054054054,
+      "review_trigger_recall": 0.4,
+      "uncertainty_rate": 0.02027027027027027,
+      "verification_coverage": 0.1891891891891892,
+      "false_alarms": 4
+     },
+     "extraction": {
+      "expected": 345,
+      "tp": 140,
+      "fp": 0,
+      "fn": 205,
+      "f1": 0.5773195876288659,
+      "field_extraction_coverage": 0.4057971014492754,
+      "normalized_value_accuracy_on_extracted": 0.8857142857142857,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 3
+     },
+     "performance": {
+      "packets": 4,
+      "status_counts": {
+       "PARTIAL": 4
+      },
+      "median_ms": 41444.21030000376,
+      "p95_ms": null,
+      "llm_requests": 19,
+      "input_tokens_reported": 150274,
+      "output_tokens_reported": 65407,
+      "token_usage_complete": false,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 18,
+      "requests_by_purpose": {
+       "compare": 5,
+       "extract_referral_packet": 4,
+       "extract_source_record": 10
+      },
+      "attempt_outcomes": {
+       "api_error": 1,
+       "ok": 17,
+       "output_limit": 1
+      }
+     },
+     "workload": {
+      "review_fields": 8,
+      "review_with_valid_evidence": 4,
+      "review_valid_evidence_rate": 0.5,
+      "review_with_gold_support": 3,
+      "review_judged": 6,
+      "judged_review_gold_support_rate": 0.5,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "v1-baseline-1.2.0",
+       "sha256": "1892e106db7154844de886e8799155a937ccf43d0b21e4194ba4c88166c7a11f"
+      }
+     ]
+    },
+    "v2": {
+     "verification": {
+      "claims": 148,
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "precision": null,
+      "strict_recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": 0.04054054054054054,
+      "review_trigger_recall": 0.6,
+      "uncertainty_rate": 0.34459459459459457,
+      "verification_coverage": 0.38513513513513514,
+      "false_alarms": 48
+     },
+     "extraction": {
+      "expected": 345,
+      "tp": 126,
+      "fp": 0,
+      "fn": 219,
+      "f1": 0.535031847133758,
+      "field_extraction_coverage": 0.3652173913043478,
+      "normalized_value_accuracy_on_extracted": 1.0,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 6
+     },
+     "performance": {
+      "packets": 4,
+      "status_counts": {
+       "PARTIAL": 4
+      },
+      "median_ms": 69058.30945000343,
+      "p95_ms": null,
+      "llm_requests": 25,
+      "input_tokens_reported": 70221,
+      "output_tokens_reported": 60613,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 25,
+      "requests_by_purpose": {
+       "extract_referral_packet": 4,
+       "extract_source_record": 21
+      },
+      "attempt_outcomes": {
+       "ok": 25
+      }
+     },
+     "workload": {
+      "review_fields": 59,
+      "review_with_valid_evidence": 59,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 2,
+      "review_judged": 51,
+      "judged_review_gold_support_rate": 0.0392156862745098,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-2",
+       "sha256": "0fe143dc0ec6276099a479ccd8454fe46eadfc5a0a76a22061e82d405bbe90dc"
+      }
+     ]
+    },
+    "v3": {
+     "verification": {
+      "claims": 148,
+      "tp": 1,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "strict_recall": 0.2,
+      "f1": 0.3333333333333333,
+      "status_accuracy": 0.9594594594594594,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.04054054054054054,
+      "verification_coverage": 1.0,
+      "false_alarms": 2
+     },
+     "extraction": {
+      "expected": 345,
+      "tp": 342,
+      "fp": 0,
+      "fn": 3,
+      "f1": 0.9956331877729258,
+      "field_extraction_coverage": 0.991304347826087,
+      "normalized_value_accuracy_on_extracted": 0.9941520467836257,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 4,
+      "status_counts": {
+       "COMPLETE": 3,
+       "PARTIAL": 1
+      },
+      "median_ms": 8866.616250001243,
+      "p95_ms": null,
+      "llm_requests": 6,
+      "input_tokens_reported": 38450,
+      "output_tokens_reported": 321,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 6,
+      "requests_by_purpose": {
+       "extract_referral_packet": 4,
+       "extract_source_record": 2
+      },
+      "attempt_outcomes": {
+       "ok": 6
+      }
+     },
+     "workload": {
+      "review_fields": 22,
+      "review_with_valid_evidence": 22,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 7,
+      "review_judged": 7,
+      "judged_review_gold_support_rate": 1.0,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-2",
+       "sha256": "0fe143dc0ec6276099a479ccd8454fe46eadfc5a0a76a22061e82d405bbe90dc"
+      }
+     ]
+    },
+    "v4": {
+     "verification": {
+      "claims": 148,
+      "tp": 3,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "strict_recall": 0.6,
+      "f1": 0.75,
+      "status_accuracy": 0.9797297297297297,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.02027027027027027,
+      "verification_coverage": 1.0,
+      "false_alarms": 1
+     },
+     "extraction": {
+      "expected": 345,
+      "tp": 342,
+      "fp": 0,
+      "fn": 3,
+      "f1": 0.9956331877729258,
+      "field_extraction_coverage": 0.991304347826087,
+      "normalized_value_accuracy_on_extracted": 0.9941520467836257,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 4,
+      "status_counts": {
+       "COMPLETE": 4
+      },
+      "median_ms": 11139.839799998299,
+      "p95_ms": null,
+      "llm_requests": 6,
+      "input_tokens_reported": 38450,
+      "output_tokens_reported": 248,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 6,
+      "requests_by_purpose": {
+       "extract_referral_packet": 4,
+       "extract_source_record": 2
+      },
+      "attempt_outcomes": {
+       "ok": 6
+      }
+     },
+     "workload": {
+      "review_fields": 21,
+      "review_with_valid_evidence": 21,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 6,
+      "review_judged": 6,
+      "judged_review_gold_support_rate": 1.0,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-2",
+       "sha256": "a8dd25c969ceb2ac18cf4c51ffc0be3f2f9379201f94f7b1ef6adfb599e9f6f6"
+      }
+     ]
+    }
+   },
+   "paired_packets": [
+    {
+     "case_id": "eval-009",
+     "packet_id": "01",
+     "input_sha256": "40e73f5da0d94e8e532c7353d2a428efaf2a064a919adc2286384c5fafde8d86"
+    },
+    {
+     "case_id": "eval-011",
+     "packet_id": "03",
+     "input_sha256": "458d664685b9d5ef266b1aac50895f731d0d748b0fd414cd5110af9168a87e39"
+    },
+    {
+     "case_id": "eval-014",
+     "packet_id": "04",
+     "input_sha256": "59aab73c488426adb39e78fead3b5ca65832a4a2ba9f85f8af11b34571b68575"
+    },
+    {
+     "case_id": "eval-021",
+     "packet_id": "05",
+     "input_sha256": "e6b2c0a6f27cccbd0e3cee09352f553a3ffe64cc9bd6e9c1bd4e4262863bf10b"
+    }
+   ],
+   "excluded_incomplete_or_unpaired_runs": [
+    {
+     "case_id": "eval-023",
+     "packet_id": "04",
+     "mode": "v1",
+     "status": "PARTIAL",
+     "checkpoint_complete": false
+    }
+   ],
+   "budget_all_stages": {
+    "limits": {
+     "requests": 60,
+     "reserved_tokens": 3000000,
+     "requests_per_minute": 6,
+     "input_tokens_per_minute": 200000
+    },
+    "requests_sent": 60,
+    "tokens_reserved": 2008453,
+    "reported_input_tokens": 313299,
+    "reported_output_tokens": 147228,
+    "requests_with_usage": 59,
+    "reported_model": "gemini-3.5-flash-lite",
+    "stop_reason": "request_limit"
+   },
+   "attempted_runs": 17,
+   "smoke": {
+    "passed": true,
+    "status": "PARTIAL",
+    "provider_requests": 3,
+    "input_sha256": "b34de1df8d33c5f1264821117a496b368111da8cd92dffad96f9ff4a28e92c1a"
+   },
+   "diagnostic_counts": {
+    "all_stages": {
+     "citations_recovered": {
+      "equivalent_json_token": 5,
+      "exact_json_pointer_offset": 6,
+      "exact_quote_offset": 307,
+      "verbatim_quote_context_at_pointer": 342
+     },
+     "citations_rejected": {
+      "ambiguous_quote": 1,
+      "numeric_value_not_supported": 16,
+      "pointer_quote_mismatch": 338
+     },
+     "semantic_routes": {
+      "v1": {},
+      "v2": {},
+      "v3": {},
+      "v4": {
+       "skip:conflicting_or_unresolved_values": 2,
+       "skip:different_documented_values": 1,
+       "skip:equivalent_documented_values": 143,
+       "skip:insufficient_retrieval": 1,
+       "skip:outside_completeness_profile": 4,
+       "skip:packet_value_unsupported": 5,
+       "skip:source_value_omitted": 11,
+       "skip:superseded_source_value": 1
+      }
+     }
+    },
+    "paired_only": {
+     "citations_recovered": {
+      "equivalent_json_token": 5,
+      "exact_json_pointer_offset": 6,
+      "exact_quote_offset": 235,
+      "verbatim_quote_context_at_pointer": 312
+     },
+     "citations_rejected": {
+      "ambiguous_quote": 1,
+      "numeric_value_not_supported": 16,
+      "pointer_quote_mismatch": 291
+     },
+     "semantic_routes": {
+      "v1": {},
+      "v2": {},
+      "v3": {},
+      "v4": {
+       "skip:conflicting_or_unresolved_values": 2,
+       "skip:different_documented_values": 1,
+       "skip:equivalent_documented_values": 143,
+       "skip:insufficient_retrieval": 1,
+       "skip:outside_completeness_profile": 4,
+       "skip:packet_value_unsupported": 5,
+       "skip:source_value_omitted": 11,
+       "skip:superseded_source_value": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "historical_references": {
+  "audit-dev-01": {
+   "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-05T17:52:23.230190+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "b3a93808b36ff0ef320e5458e6cb4129a260f1c60a999f006dfce27c1c591c53",
+    "evaluation_sha256": "2600b35f61fb8cbb48e2b4972f52e95d1de2360246318e94dc7dea078fba1c1e",
+    "partition": "development",
+    "architectures": [
+     "v1",
+     "v2",
+     "v3",
+     "v4",
+     "rules"
+    ],
+    "provider_enabled": false,
+    "provider": null,
+    "model": null,
+    "pricing_source": null,
+    "source_policy": {
+     "policy_id": "synthetic-snf-source-precedence",
+     "revision": 1,
+     "medication_authorities": [
+      "medication_orders"
+     ],
+     "diagnosis_authorities": [],
+     "require_same_encounter": true,
+     "require_finalized": true
+    },
+    "packet_timeout_seconds": 120,
+    "repeat_first": null,
+    "environment": {
+     "python": "3.13.1",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "pydantic": "2.11.10",
+     "pymupdf": "1.28.2",
+     "httpx": "0.28.1"
+    },
+    "finished_at_utc": "2026-12-05T17:52:41.646629+00:00",
+    "completeness_profile": {
+     "profile_id": "prototype-snf",
+     "revision": 1
+    },
+    "planned_selection_sha256": "da0f2a611956e983b257187e36ba01905b2067ccd1b27c022e548aabeaba0f49"
+   },
+   "selected": {
+    "patients": 8,
+    "source_documents": 42,
+    "packets": 40,
+    "claims": 1481
+   },
+   "modes": {
+    "v1": {
+     "available": false,
+     "prompts": []
+    },
+    "v2": {
+     "available": false,
+     "prompts": []
+    },
+    "v3": {
+     "verification": {
+      "claims": 1481,
+      "tp": 14,
+      "fp": 0,
+      "fn": 12,
+      "precision": 1.0,
+      "strict_recall": 0.5384615384615384,
+      "f1": 0.7,
+      "status_accuracy": 0.9527346387575962,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.04456448345712356,
+      "verification_coverage": 0.9918973666441594,
+      "false_alarms": 46
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3192,
+      "fp": 2,
+      "fn": 60,
+      "f1": 0.9903816320198573,
+      "field_extraction_coverage": 0.981549815498155,
+      "normalized_value_accuracy_on_extracted": 0.9880952380952381,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 67.795049999404,
+      "p95_ms": 293.00167499877716,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 180,
+      "review_with_valid_evidence": 180,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 60,
+      "review_judged": 80,
+      "judged_review_gold_support_rate": 0.75,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-1",
+       "sha256": "e6e0e8710db0bb4562c810451e48bfc2fbe81fc4da242656cf48d78f09cd1d4c"
+      }
+     ]
+    },
+    "v4": {
+     "verification": {
+      "claims": 1481,
+      "tp": 18,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1.0,
+      "strict_recall": 0.6923076923076923,
+      "f1": 0.8181818181818182,
+      "status_accuracy": 0.949358541525996,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.04794058068872384,
+      "verification_coverage": 0.9918973666441594,
+      "false_alarms": 55
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3192,
+      "fp": 2,
+      "fn": 60,
+      "f1": 0.9903816320198573,
+      "field_extraction_coverage": 0.981549815498155,
+      "normalized_value_accuracy_on_extracted": 0.9880952380952381,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 73.1747500012716,
+      "p95_ms": 298.69769500164693,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 189,
+      "review_with_valid_evidence": 189,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 54,
+      "review_judged": 89,
+      "judged_review_gold_support_rate": 0.6067415730337079,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-1",
+       "sha256": "06be3ede2239be5e1e58e245898fe4ebf38d71a6f188fa021cb9c41a73672556"
+      }
+     ]
+    },
+    "rules": {
+     "verification": {
+      "claims": 1481,
+      "tp": 14,
+      "fp": 0,
+      "fn": 12,
+      "precision": 1.0,
+      "strict_recall": 0.5384615384615384,
+      "f1": 0.7,
+      "status_accuracy": 0.9527346387575962,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.04456448345712356,
+      "verification_coverage": 0.9918973666441594,
+      "false_alarms": 46
+     },
+     "extraction": {
+      "expected": 3252,
+      "tp": 3192,
+      "fp": 2,
+      "fn": 60,
+      "f1": 0.9903816320198573,
+      "field_extraction_coverage": 0.981549815498155,
+      "normalized_value_accuracy_on_extracted": 0.9880952380952381,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 40,
+      "status_counts": {
+       "PARTIAL": 40
+      },
+      "median_ms": 72.87684999755584,
+      "p95_ms": 305.40546999945946,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 180,
+      "review_with_valid_evidence": 180,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 60,
+      "review_judged": 80,
+      "judged_review_gold_support_rate": 0.75,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-1",
+       "sha256": "e6e0e8710db0bb4562c810451e48bfc2fbe81fc4da242656cf48d78f09cd1d4c"
+      }
+     ]
+    }
+   }
+  },
+  "audit-heldout-01": {
+   "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-05T18:02:34.540483+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "b3a93808b36ff0ef320e5458e6cb4129a260f1c60a999f006dfce27c1c591c53",
+    "evaluation_sha256": "2600b35f61fb8cbb48e2b4972f52e95d1de2360246318e94dc7dea078fba1c1e",
+    "partition": "heldout",
+    "architectures": [
+     "v1",
+     "v2",
+     "v3",
+     "v4",
+     "rules",
+     "v4-no-normalization",
+     "v4-no-rules",
+     "v4-no-temporal",
+     "v4-no-semantic"
+    ],
+    "provider_enabled": false,
+    "provider": null,
+    "model": null,
+    "pricing_source": null,
+    "source_policy": {
+     "policy_id": "synthetic-snf-source-precedence",
+     "revision": 1,
+     "medication_authorities": [
+      "medication_orders"
+     ],
+     "diagnosis_authorities": [],
+     "require_same_encounter": true,
+     "require_finalized": true
+    },
+    "packet_timeout_seconds": 120,
+    "repeat_first": 8,
+    "environment": {
+     "python": "3.13.1",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "pydantic": "2.11.10",
+     "pymupdf": "1.28.2",
+     "httpx": "0.28.1"
+    },
+    "finished_at_utc": "2026-12-05T18:03:49.328996+00:00",
+    "completeness_profile": {
+     "profile_id": "prototype-snf",
+     "revision": 1
+    },
+    "planned_selection_sha256": "b56646959bdbd85be49b5a5ebd4da03cc5e54acf8958366a0da21198ed322f1d"
+   },
+   "selected": {
+    "patients": 16,
+    "source_documents": 85,
+    "packets": 80,
+    "claims": 2946
+   },
+   "modes": {
+    "v1": {
+     "available": false,
+     "prompts": []
+    },
+    "v2": {
+     "available": false,
+     "prompts": []
+    },
+    "v3": {
+     "verification": {
+      "claims": 2946,
+      "tp": 24,
+      "fp": 0,
+      "fn": 36,
+      "precision": 1.0,
+      "strict_recall": 0.4,
+      "f1": 0.5714285714285714,
+      "status_accuracy": 0.9422946367956552,
+      "review_trigger_recall": 0.8666666666666667,
+      "uncertainty_rate": 0.048540393754243044,
+      "verification_coverage": 0.9857433808553971,
+      "false_alarms": 101
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6432,
+      "fp": 2,
+      "fn": 118,
+      "f1": 0.9907578558225508,
+      "field_extraction_coverage": 0.9819847328244274,
+      "normalized_value_accuracy_on_extracted": 0.9878731343283582,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 72.88209999933315,
+      "p95_ms": 291.2979599992468,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 371,
+      "review_with_valid_evidence": 367,
+      "review_valid_evidence_rate": 0.9892183288409704,
+      "review_with_gold_support": 127,
+      "review_judged": 167,
+      "judged_review_gold_support_rate": 0.7604790419161677,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-1",
+       "sha256": "5775034eface7f90841001e0b5887e3c7de58358817828934dd98a21440c1f9b"
+      }
+     ]
+    },
+    "v4": {
+     "verification": {
+      "claims": 2946,
+      "tp": 32,
+      "fp": 0,
+      "fn": 28,
+      "precision": 1.0,
+      "strict_recall": 0.5333333333333333,
+      "f1": 0.6956521739130435,
+      "status_accuracy": 0.9405974202308215,
+      "review_trigger_recall": 0.8666666666666667,
+      "uncertainty_rate": 0.05023761031907671,
+      "verification_coverage": 0.9857433808553971,
+      "false_alarms": 114
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6432,
+      "fp": 2,
+      "fn": 118,
+      "f1": 0.9907578558225508,
+      "field_extraction_coverage": 0.9819847328244274,
+      "normalized_value_accuracy_on_extracted": 0.9878731343283582,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 73.48179999826243,
+      "p95_ms": 295.0914399985777,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 384,
+      "review_with_valid_evidence": 380,
+      "review_valid_evidence_rate": 0.9895833333333334,
+      "review_with_gold_support": 110,
+      "review_judged": 180,
+      "judged_review_gold_support_rate": 0.6111111111111112,
+      "unsupported_corrections": 2
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-1",
+       "sha256": "17f7e752c8c806c49d42056e6b232c4fd9a1a387c592bd0dd591f4c53c3615df"
+      }
+     ]
+    },
+    "rules": {
+     "verification": {
+      "claims": 2946,
+      "tp": 24,
+      "fp": 0,
+      "fn": 36,
+      "precision": 1.0,
+      "strict_recall": 0.4,
+      "f1": 0.5714285714285714,
+      "status_accuracy": 0.9422946367956552,
+      "review_trigger_recall": 0.8666666666666667,
+      "uncertainty_rate": 0.048540393754243044,
+      "verification_coverage": 0.9857433808553971,
+      "false_alarms": 101
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6432,
+      "fp": 2,
+      "fn": 118,
+      "f1": 0.9907578558225508,
+      "field_extraction_coverage": 0.9819847328244274,
+      "normalized_value_accuracy_on_extracted": 0.9878731343283582,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 74.46164999964822,
+      "p95_ms": 291.2990200011336,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 371,
+      "review_with_valid_evidence": 367,
+      "review_valid_evidence_rate": 0.9892183288409704,
+      "review_with_gold_support": 127,
+      "review_judged": 167,
+      "judged_review_gold_support_rate": 0.7604790419161677,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-1",
+       "sha256": "5775034eface7f90841001e0b5887e3c7de58358817828934dd98a21440c1f9b"
+      }
+     ]
+    },
+    "v4-no-normalization": {
+     "verification": {
+      "claims": 2946,
+      "tp": 30,
+      "fp": 46,
+      "fn": 30,
+      "precision": 0.39473684210526316,
+      "strict_recall": 0.5,
+      "f1": 0.4411764705882353,
+      "status_accuracy": 0.921928038017651,
+      "review_trigger_recall": 0.8666666666666667,
+      "uncertainty_rate": 0.05295315682281059,
+      "verification_coverage": 0.9837067209775967,
+      "false_alarms": 162
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6432,
+      "fp": 2,
+      "fn": 118,
+      "f1": 0.9907578558225508,
+      "field_extraction_coverage": 0.9819847328244274,
+      "normalized_value_accuracy_on_extracted": 0.9878731343283582,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 76.49905000107537,
+      "p95_ms": 307.60767000010674,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 436,
+      "review_with_valid_evidence": 432,
+      "review_valid_evidence_rate": 0.9908256880733946,
+      "review_with_gold_support": 162,
+      "review_judged": 232,
+      "judged_review_gold_support_rate": 0.6982758620689655,
+      "unsupported_corrections": 6
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-1",
+       "sha256": "17f7e752c8c806c49d42056e6b232c4fd9a1a387c592bd0dd591f4c53c3615df"
+      }
+     ]
+    },
+    "v4-no-rules": {
+     "available": false,
+     "prompts": []
+    },
+    "v4-no-temporal": {
+     "verification": {
+      "claims": 2946,
+      "tp": 24,
+      "fp": 0,
+      "fn": 36,
+      "precision": 1.0,
+      "strict_recall": 0.4,
+      "f1": 0.5714285714285714,
+      "status_accuracy": 0.9422946367956552,
+      "review_trigger_recall": 0.8666666666666667,
+      "uncertainty_rate": 0.048540393754243044,
+      "verification_coverage": 0.9857433808553971,
+      "false_alarms": 101
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6432,
+      "fp": 2,
+      "fn": 118,
+      "f1": 0.9907578558225508,
+      "field_extraction_coverage": 0.9819847328244274,
+      "normalized_value_accuracy_on_extracted": 0.9878731343283582,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 73.14519999999902,
+      "p95_ms": 317.8795949981577,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 371,
+      "review_with_valid_evidence": 367,
+      "review_valid_evidence_rate": 0.9892183288409704,
+      "review_with_gold_support": 127,
+      "review_judged": 167,
+      "judged_review_gold_support_rate": 0.7604790419161677,
+      "unsupported_corrections": 2
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-1",
+       "sha256": "17f7e752c8c806c49d42056e6b232c4fd9a1a387c592bd0dd591f4c53c3615df"
+      }
+     ]
+    },
+    "v4-no-semantic": {
+     "verification": {
+      "claims": 2946,
+      "tp": 32,
+      "fp": 0,
+      "fn": 28,
+      "precision": 1.0,
+      "strict_recall": 0.5333333333333333,
+      "f1": 0.6956521739130435,
+      "status_accuracy": 0.9405974202308215,
+      "review_trigger_recall": 0.8666666666666667,
+      "uncertainty_rate": 0.05023761031907671,
+      "verification_coverage": 0.9857433808553971,
+      "false_alarms": 114
+     },
+     "extraction": {
+      "expected": 6550,
+      "tp": 6432,
+      "fp": 2,
+      "fn": 118,
+      "f1": 0.9907578558225508,
+      "field_extraction_coverage": 0.9819847328244274,
+      "normalized_value_accuracy_on_extracted": 0.9878731343283582,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 80,
+      "status_counts": {
+       "PARTIAL": 80
+      },
+      "median_ms": 74.24919999903068,
+      "p95_ms": 298.0302949987163,
+      "llm_requests": 0,
+      "input_tokens_reported": 0,
+      "output_tokens_reported": 0,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null
+     },
+     "workload": {
+      "review_fields": 384,
+      "review_with_valid_evidence": 380,
+      "review_valid_evidence_rate": 0.9895833333333334,
+      "review_with_gold_support": 110,
+      "review_judged": 180,
+      "judged_review_gold_support_rate": 0.6111111111111112,
+      "unsupported_corrections": 2
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-1",
+       "sha256": "17f7e752c8c806c49d42056e6b232c4fd9a1a387c592bd0dd591f4c53c3615df"
+      }
+     ]
+    }
+   },
+   "evidence_probe": {
+    "false_acceptances_with_validation": 0,
+    "false_acceptances_without_validation": 4
+   }
+  },
+  "pilot-reliable": {
+   "protocol": {
+    "protocol_version": "paired-synthetic-1",
+    "frozen_at_utc": "2026-12-05T23:00:43.379146+00:00",
+    "dataset_version": "synthetic-referral-1",
+    "dataset_sha256": "3dcabcb9e55feae4097820ebc2086c8c3dc2228b4a9020e3a1db9bb6ba107e7d",
+    "engine_sha256": "b5e1df567b3de63a0db8f2a0a9095df154157f1ea247384877e2a537d7f3ca4a",
+    "evaluation_sha256": "216fdc63770375cb7df26ac5ece03845982bcb9b3d122f8744f7c747fdbca6a7",
+    "partition": "heldout",
+    "architectures": [
+     "v1",
+     "v2",
+     "v3",
+     "v4"
+    ],
+    "provider_enabled": true,
+    "provider": "gemini",
+    "model": {
+     "model": "gemini-3.5-flash-lite",
+     "model_version": null,
+     "context_tokens": 1048576,
+     "max_output_tokens": 8192,
+     "tokenizer": "utf8_bytes",
+     "context_reserve_tokens": 256,
+     "output_mode": "strict_schema",
+     "timeout_seconds": 90.0,
+     "max_retries": 2,
+     "max_attempts_per_run": 36,
+     "pricing": null
+    },
+    "pricing_source": null,
+    "source_policy": {
+     "policy_id": "synthetic-snf-source-precedence",
+     "revision": 1,
+     "medication_authorities": [
+      "medication_orders"
+     ],
+     "diagnosis_authorities": [],
+     "require_same_encounter": true,
+     "require_finalized": true
+    },
+    "packet_timeout_seconds": 420,
+    "repeat_first": null,
+    "environment": {
+     "python": "3.13.1",
+     "platform": "Windows-11-10.0.26200-SP0",
+     "pydantic": "2.11.10",
+     "pymupdf": "1.28.2",
+     "httpx": "0.28.1"
+    },
+    "smoke_selection": [
+     "syn-001",
+     "02"
+    ],
+    "free_project_declared": true,
+    "pilot_limits": {
+     "requests": 60,
+     "reserved_tokens": 3000000,
+     "requests_per_minute": 6,
+     "input_tokens_per_minute": 200000
+    },
+    "finished_at_utc": "2026-12-05T23:12:26.319152+00:00",
+    "completeness_profile": {
+     "profile_id": "prototype-snf",
+     "revision": 1
+    },
+    "planned_selection_sha256": "c545523174e1a022a3d88e59a706f75f1b67fbfb15aa316703a62348e560bd97"
+   },
+   "selected": {
+    "patients": 3,
+    "source_documents": 15,
+    "packets": 3,
+    "claims": 111
+   },
+   "modes": {
+    "v1": {
+     "verification": {
+      "claims": 111,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": null,
+      "strict_recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": 0.009009009009009009,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.08108108108108109,
+      "verification_coverage": 0.09009009009009009,
+      "false_alarms": 7
+     },
+     "extraction": {
+      "expected": 256,
+      "tp": 54,
+      "fp": 0,
+      "fn": 202,
+      "f1": 0.34838709677419355,
+      "field_extraction_coverage": 0.2109375,
+      "normalized_value_accuracy_on_extracted": 0.8333333333333334,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 12
+     },
+     "performance": {
+      "packets": 3,
+      "status_counts": {
+       "PARTIAL": 3
+      },
+      "median_ms": 39484.05980000098,
+      "p95_ms": null,
+      "llm_requests": 15,
+      "input_tokens_reported": 40303,
+      "output_tokens_reported": 47312,
+      "token_usage_complete": false,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 14,
+      "requests_by_purpose": {
+       "compare": 4,
+       "extract_referral_packet": 3,
+       "extract_source_record": 8
+      },
+      "attempt_outcomes": {
+       "api_error": 1,
+       "ok": 13,
+       "output_limit": 1
+      }
+     },
+     "workload": {
+      "review_fields": 10,
+      "review_with_valid_evidence": 5,
+      "review_valid_evidence_rate": 0.5,
+      "review_with_gold_support": 0,
+      "review_judged": 9,
+      "judged_review_gold_support_rate": 0.0,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "v1-baseline-1.1.0",
+       "sha256": "672bb666a037a9eac5d4405053e03f9ed6e790bfb6c26ec035492ae566f81c06"
+      }
+     ]
+    },
+    "v2": {
+     "verification": {
+      "claims": 111,
+      "tp": 0,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.0,
+      "strict_recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": 0.1891891891891892,
+      "review_trigger_recall": 0.5,
+      "uncertainty_rate": 0.24324324324324326,
+      "verification_coverage": 0.45045045045045046,
+      "false_alarms": 28
+     },
+     "extraction": {
+      "expected": 256,
+      "tp": 83,
+      "fp": 0,
+      "fn": 173,
+      "f1": 0.4896755162241888,
+      "field_extraction_coverage": 0.32421875,
+      "normalized_value_accuracy_on_extracted": 1.0,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 12
+     },
+     "performance": {
+      "packets": 3,
+      "status_counts": {
+       "PARTIAL": 3
+      },
+      "median_ms": 68108.94240000198,
+      "p95_ms": null,
+      "llm_requests": 18,
+      "input_tokens_reported": 27228,
+      "output_tokens_reported": 44219,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 18,
+      "requests_by_purpose": {
+       "extract_referral_packet": 3,
+       "extract_source_record": 15
+      },
+      "attempt_outcomes": {
+       "ok": 18
+      }
+     },
+     "workload": {
+      "review_fields": 36,
+      "review_with_valid_evidence": 31,
+      "review_valid_evidence_rate": 0.8611111111111112,
+      "review_with_gold_support": 1,
+      "review_judged": 29,
+      "judged_review_gold_support_rate": 0.034482758620689655,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-1",
+       "sha256": "de005a06214506d8e9c66201fc4e5c72bd7211e9f646f0d52a502bbc5319cb5b"
+      }
+     ]
+    },
+    "v3": {
+     "verification": {
+      "claims": 111,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "precision": null,
+      "strict_recall": 0.0,
+      "f1": 0.0,
+      "status_accuracy": 0.9369369369369369,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.05405405405405406,
+      "verification_coverage": 0.990990990990991,
+      "false_alarms": 4
+     },
+     "extraction": {
+      "expected": 256,
+      "tp": 250,
+      "fp": 0,
+      "fn": 6,
+      "f1": 0.9881422924901185,
+      "field_extraction_coverage": 0.9765625,
+      "normalized_value_accuracy_on_extracted": 0.984,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 3,
+      "status_counts": {
+       "COMPLETE": 2,
+       "PARTIAL": 1
+      },
+      "median_ms": 904.7610000052373,
+      "p95_ms": null,
+      "llm_requests": 4,
+      "input_tokens_reported": 4733,
+      "output_tokens_reported": 2529,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 4,
+      "requests_by_purpose": {
+       "extract_referral_packet": 3,
+       "extract_source_record": 1
+      },
+      "attempt_outcomes": {
+       "ok": 4
+      }
+     },
+     "workload": {
+      "review_fields": 16,
+      "review_with_valid_evidence": 16,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 4,
+      "review_judged": 6,
+      "judged_review_gold_support_rate": 0.6666666666666666,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-extraction-1",
+       "sha256": "de005a06214506d8e9c66201fc4e5c72bd7211e9f646f0d52a502bbc5319cb5b"
+      }
+     ]
+    },
+    "v4": {
+     "verification": {
+      "claims": 111,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "strict_recall": 0.5,
+      "f1": 0.6666666666666666,
+      "status_accuracy": 0.9459459459459459,
+      "review_trigger_recall": 1.0,
+      "uncertainty_rate": 0.04504504504504504,
+      "verification_coverage": 0.990990990990991,
+      "false_alarms": 4
+     },
+     "extraction": {
+      "expected": 256,
+      "tp": 250,
+      "fp": 0,
+      "fn": 6,
+      "f1": 0.9881422924901185,
+      "field_extraction_coverage": 0.9765625,
+      "normalized_value_accuracy_on_extracted": 0.984,
+      "evidence_attribution_on_extracted": 1.0,
+      "failed_documents": 0
+     },
+     "performance": {
+      "packets": 3,
+      "status_counts": {
+       "COMPLETE": 2,
+       "PARTIAL": 1
+      },
+      "median_ms": 10077.60430000053,
+      "p95_ms": null,
+      "llm_requests": 4,
+      "input_tokens_reported": 4733,
+      "output_tokens_reported": 2581,
+      "token_usage_complete": true,
+      "estimated_api_cost_usd": null,
+      "requests_with_reported_usage": 4,
+      "requests_by_purpose": {
+       "extract_referral_packet": 3,
+       "extract_source_record": 1
+      },
+      "attempt_outcomes": {
+       "ok": 4
+      }
+     },
+     "workload": {
+      "review_fields": 16,
+      "review_with_valid_evidence": 16,
+      "review_valid_evidence_rate": 1.0,
+      "review_with_gold_support": 4,
+      "review_judged": 6,
+      "judged_review_gold_support_rate": 0.6666666666666666,
+      "unsupported_corrections": 0
+     },
+     "prompts": [
+      {
+       "version": "hybrid-semantic-1",
+       "sha256": "68834c89950780959244621377c1d7568bcb32fd2f2676e55be5b11076305e4c"
+      }
+     ]
+    }
+   },
+   "paired_packets": [
+    {
+     "case_id": "eval-009",
+     "packet_id": "01",
+     "input_sha256": "40e73f5da0d94e8e532c7353d2a428efaf2a064a919adc2286384c5fafde8d86"
+    },
+    {
+     "case_id": "eval-011",
+     "packet_id": "03",
+     "input_sha256": "458d664685b9d5ef266b1aac50895f731d0d748b0fd414cd5110af9168a87e39"
+    },
+    {
+     "case_id": "eval-014",
+     "packet_id": "04",
+     "input_sha256": "59aab73c488426adb39e78fead3b5ca65832a4a2ba9f85f8af11b34571b68575"
+    }
+   ],
+   "excluded_incomplete_or_unpaired_runs": [
+    {
+     "case_id": "eval-021",
+     "packet_id": "05",
+     "mode": "v4",
+     "status": "PARTIAL",
+     "checkpoint_complete": true
+    },
+    {
+     "case_id": "eval-021",
+     "packet_id": "05",
+     "mode": "v1",
+     "status": "PARTIAL",
+     "checkpoint_complete": true
+    },
+    {
+     "case_id": "eval-021",
+     "packet_id": "05",
+     "mode": "v2",
+     "status": "PARTIAL",
+     "checkpoint_complete": false
+    }
+   ],
+   "budget_all_stages": {
+    "limits": {
+     "requests": 60,
+     "reserved_tokens": 3000000,
+     "requests_per_minute": 6,
+     "input_tokens_per_minute": 200000
+    },
+    "requests_sent": 60,
+    "tokens_reserved": 1675299,
+    "reported_input_tokens": 237408,
+    "reported_output_tokens": 146154,
+    "requests_with_usage": 59,
+    "reported_model": "gemini-3.5-flash-lite",
+    "stop_reason": "request_limit"
+   },
+   "attempted_runs": 15,
+   "smoke": {
+    "passed": true,
+    "status": "PARTIAL",
+    "provider_requests": 3,
+    "input_sha256": "b34de1df8d33c5f1264821117a496b368111da8cd92dffad96f9ff4a28e92c1a"
+   },
+   "diagnostic_counts": {
+    "citation_rejected_all_stages": 541
+   }
+  }
+ },
+ "historical_locator_replay_audit": {
+  "events": 541,
+  "recovered_exact_location": 303,
+  "pointer_quote_mismatch": 154,
+  "ambiguous_quote": 41,
+  "invalid_archived_citation_schema": 35,
+  "numeric_grounding_outside_locator_check": 8
+ }
+}

@@ -77,10 +77,10 @@ class JsonRules:
         self.builder.add(field, value, self.ref(path), entity=entity, unit=unit, supersedes=supersedes)
         return True
 
-    def mapped(self, path: Path, group: str, fields: dict[str, str]) -> None:
+    def mapped(self, path: Path, group: str, fields: dict[str, str], *, supersedes=None) -> None:
         if isinstance(self.read(path), dict):
             for key, attr in fields.items():
-                self.emit(f"{group}.{attr}", (*path, key))
+                self.emit(f"{group}.{attr}", (*path, key), supersedes=supersedes)
 
     def collection(self, path: Path, category: Category, handle: Callable) -> None:
         items = self.read(path)
@@ -136,7 +136,10 @@ class JsonRules:
         self.mapped(("patient_identity",), "patient_identity", IDENTITY)
         self.mapped(("encounter",), "hospitalization", ENCOUNTER)
         self.mapped(("hospitalization",), "hospitalization", ENCOUNTER)
-        self.mapped(("functional_status",), "functional_status", {field: field for field in FUNCTION})
+        function_path = ("functional_status",)
+        marker = (*function_path, "supersedes")
+        supersedes = self.ref(marker) if isinstance(self.read(marker), str) else None
+        self.mapped(function_path, "functional_status", {field: field for field in FUNCTION}, supersedes=supersedes)
         self.mapped(("care_requirements",), "care_requirements", {
             field: field for field in ("nursing", "therapy", "medical_equipment", "other")
         })

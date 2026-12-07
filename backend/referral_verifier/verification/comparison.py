@@ -89,6 +89,9 @@ def _compare_field(
     def result(status: Status, reason: str, message: str, *, semantic: bool = False):
         return Outcome(field, status, reason, message, source, packet, coverage, semantic)
 
+    if field.field == "medications.name" and field.path.endswith(".duplicate"):
+        return result(Status.CONTRADICTED, "duplicate_packet_medication_entry",
+                      "The packet repeats the same documented medication product and instructions.")
     if field.identity_uncertain:
         return result(Status.UNCERTAIN, "ambiguous_entity_identity",
                       "Product or entity identity could not be established. Review the competing entries.")
@@ -120,7 +123,7 @@ def _compare_field(
                           "The measurements use different dimensions and require review.")
         if source.superseded:
             return result(Status.CONTRADICTED, "superseded_source_value",
-                          "The applicable order differs from the packet. Earlier source evidence is retained.")
+                          "The applicable source differs from the packet. Earlier source evidence is retained.")
         return result(Status.CONTRADICTED, "different_documented_values",
                       "The applicable source and packet document different values.")
 
@@ -167,19 +170,35 @@ def compare_documents(
     observed = {item.path for item in aligned}
     explicit_source_absence = Resolution()
     explicit_packet_absence = Resolution()
-    for item in aligned:
-        if item.path == "allergies.no_known_allergies":
-            explicit_source_absence = source_resolver(item.source)
-            explicit_packet_absence = resolve_unanimous(item.packet)
-            break
+    absence_field = next((item for item in aligned if item.path == "allergies.no_known_allergies"), None)
+    if absence_field is not None:
+        explicit_source_absence = source_resolver(absence_field.source)
+        explicit_packet_absence = resolve_unanimous(absence_field.packet)
     source_allergies = tuple(
         fact for item in aligned if item.field == "allergies.entries.allergen"
-        for fact in item.source if fact.observation.state is ValueState.DOCUMENTED
+        if (resolved := source_resolver(item.source)).reason != "source_event_after_referral"
+        for fact in item.source
+        if fact.observation.state is ValueState.DOCUMENTED and fact.observation.evidence[0] in resolved.evidence
     )
     packet_allergies = tuple(
         fact for item in aligned if item.field == "allergies.entries.allergen"
         for fact in item.packet if fact.observation.state is ValueState.DOCUMENTED
     )
+    def conflict_evidence(
+        absence: Resolution, absence_facts: tuple[Fact, ...], entries: tuple[Fact, ...],
+    ) -> tuple[FieldEvidence, ...]:
+        if entries and absence.reason != "source_event_after_referral" and any(
+            fact.comparison is True and fact.observation.evidence[0] in absence.evidence for fact in absence_facts
+        ):
+            return evidence_for(entries)
+        return ()
+
+    source_conflict = conflict_evidence(
+        explicit_source_absence, absence_field.source, source_allergies,
+    ) if absence_field else ()
+    packet_conflict = conflict_evidence(
+        explicit_packet_absence, absence_field.packet, packet_allergies,
+    ) if absence_field else ()
     for field in aligned:
         category = category_for(field.field)
         attribute = field.field.rsplit(".", 1)[-1]
@@ -188,6 +207,15 @@ def compare_documents(
             continue
         source = source_resolver(field.source)
         target = resolve_unanimous(field.packet)
+        if field.path == "allergies.no_known_allergies" and (source_conflict or packet_conflict):
+            results.append(Outcome(
+                field, Status.UNCERTAIN, "conflicting_allergy_documentation",
+                "The records for one role document allergies and also explicitly state there are no known allergies.",
+                Resolution(evidence=source.evidence + source_conflict, ambiguous=bool(source_conflict)),
+                Resolution(evidence=target.evidence + packet_conflict, ambiguous=bool(packet_conflict)),
+                scoped[category],
+            ))
+            continue
         if field.path == "allergies.no_known_allergies" and (
             (source.selected and source.selected.comparison is True and packet_allergies)
             or (target.selected and target.selected.comparison is True and source_allergies)
@@ -195,10 +223,16 @@ def compare_documents(
             # The entries produce the direct contradiction with the explicit absence.
             continue
         if field.field == "allergies.entries.allergen":
-            if not field.source and explicit_source_absence.selected and explicit_source_absence.selected.comparison is True:
-                source = explicit_source_absence
-            if not field.packet and explicit_packet_absence.selected and explicit_packet_absence.selected.comparison is True:
-                target = explicit_packet_absence
+            if not field.source:
+                if source_conflict:
+                    source = Resolution(evidence=explicit_source_absence.evidence + source_conflict, ambiguous=True)
+                elif explicit_source_absence.selected and explicit_source_absence.selected.comparison is True:
+                    source = explicit_source_absence
+            if not field.packet:
+                if packet_conflict:
+                    target = Resolution(evidence=explicit_packet_absence.evidence + packet_conflict, ambiguous=True)
+                elif explicit_packet_absence.selected and explicit_packet_absence.selected.comparison is True:
+                    target = explicit_packet_absence
         if (rule := rules.get(field.path)) and rule.requirement is Requirement.NOT_APPLICABLE:
             result = Outcome(field, Status.NOT_APPLICABLE, "outside_completeness_profile", rule.rationale,
                              source, target, scoped[category])

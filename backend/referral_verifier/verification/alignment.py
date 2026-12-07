@@ -119,6 +119,34 @@ def _slots(source: list[Entity], packet: list[Entity]):
         yield f":{key_parts}", left, right, not left or not right
 
 
+def _medication_duplicates(items: list[Entity]) -> tuple[Fact, ...]:
+    repeated = []
+    for entries in _medications_by_occurrence(items).values():
+        regimens = defaultdict(list)
+        for entity in entries:
+            signature = _signature(entity)
+            if signature is None or not (entity.values("frequency") or entity.values("prescribed_dose")):
+                continue
+            values = frozenset((fact.attribute, fact.comparison) for fact in entity.facts)
+            if any(value is None for _, value in values) or len(values) != len({key for key, _ in values}):
+                continue
+            # Keep differing instructions or timing in the original text distinct.
+            quotes = frozenset(
+                (fact.attribute, ref.quote) for fact in entity.facts for ref in fact.observation.evidence
+            )
+            regimens[signature, values, quotes].append(entity)
+        for copies in regimens.values():
+            distinct = {}
+            for copy in copies:
+                for fact in copy.facts:
+                    if fact.attribute == "name":
+                        name = fact.observation.evidence[0]
+                        distinct.setdefault(name.location, fact)
+            if len(distinct) > 1:
+                repeated.extend(distinct.values())
+    return tuple(repeated)
+
+
 def align_fields(
     sources: tuple[DocumentFacts, ...], packet: tuple[DocumentFacts, ...]
 ) -> tuple[AlignedField, ...]:
@@ -139,6 +167,8 @@ def align_fields(
             identity = ENTITY_NAMES[group]
             lhs = tuple(source_attributes[identity])
             rhs = tuple(packet_attributes[identity])
+            if group == "medications" and key is not None and (duplicates := _medication_duplicates(right)):
+                fields.append(AlignedField(f"{path}.duplicate", "medications.name", (), duplicates))
             if uncertain or key is None:
                 fields.append(AlignedField(
                     path, f"{group}.{identity}",
